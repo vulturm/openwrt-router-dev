@@ -1,4 +1,4 @@
-"""What a router runs now, and the scripts in router/ that ask it."""
+"""What a router runs now, and the scripts that ask it."""
 
 import re
 from pathlib import Path

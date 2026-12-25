@@ -59,6 +59,15 @@ def parser():
     c.add_argument("new", help="another one")
     c = command("backup", "save every flash partition of a router here; writes nothing on it")
     c.add_argument("router", nargs="?", default="", help="which router; not needed when there is only one")
+    c = command("snapshot", "save the system a router runs now, with its settings and packages")
+    c.add_argument("router", nargs="?", default="", help="which router; not needed when there is only one")
+    c.add_argument("--name", default="", help="default: the date and time")
+    c = command("restore", "write a snapshot back to its router")
+    c.add_argument("snapshot", nargs="?", default="", help="a name from --list")
+    c.add_argument("--router", default="", help="which router; not needed when there is only one")
+    c.add_argument("--list", action="store_true", help="show the snapshots of the router and stop")
+    c.add_argument("--check", action="store_true", help="do every check but do not write")
+    c.add_argument("--yes", action="store_true", help="do not ask before the write")
     c = command("collect", "copy the logs of a router here, also those of a crash")
     c.add_argument("router", nargs="?", default="", help="which router; not needed when there is only one")
     c.add_argument("--other-partition", action="store_true",
@@ -93,6 +102,15 @@ def main(argv=None):
         if args.command == "backup":
             from devkit.router import backup
             return backup.backup(settings, settings.router(args.router))
+        if args.command == "snapshot":
+            from devkit.router import snapshot
+            return snapshot.take(settings, settings.router(args.router), args.name)
+        if args.command == "restore":
+            from devkit.router import snapshot
+            router = settings.router(args.router)
+            if args.list or not args.snapshot:
+                return snapshot.show(settings, router)
+            return snapshot.restore(settings, router, args.snapshot, yes=args.yes, check_only=args.check)
         if args.command == "collect":
             from devkit.router import collect
             return collect.collect(settings, settings.router(args.router), args.other_partition)

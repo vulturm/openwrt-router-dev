@@ -13,7 +13,7 @@ rm -f /etc/openwrt-router-dev-guard.boots      # the count of an earlier trial
 
 # The first line, because the stock rc.local ends with "exit 0" and anything before that
 # may fail. In the background, because the trial takes minutes and must not hold up the boot.
-HOOK="[ -x $GUARD ] && $GUARD </dev/null >/dev/null 2>&1 &"
+# rollback.py sets HOOK, the line that starts it.
 cp -p "$RC" "$NEW_RC"      # keeps the owner and the mode
 echo "$HOOK" > "$NEW_RC"
 sed '/openwrt-router-dev-guard/d' "$RC" >> "$NEW_RC"

@@ -103,8 +103,12 @@ class FakeRouter(Machine):
         return [line for line in self.get("log").splitlines() if line.startswith(command)]
 
     def argv(self, script):
-        moved = re.sub(r"(?<![\w./}])/(etc|tmp|root|lib|proc)\b", rf"{self.root}/\1", script)
+        moved = re.sub(r"(?<![\w./}])/(etc|tmp|root|lib|proc|sys|overlay|dev(?!/null))\b", rf"{self.root}/\1", script)
         return ["env", f"ROOT={self.root}", f"PATH={self.root}/bin:{os.environ['PATH']}", "sh", "-c", moved]
+
+    def out(self, script, **kwargs):
+        """The answer as a router gives it, with its own paths."""
+        return super().out(script, **kwargs).replace(str(self.root), "")
 
     def write(self, path, data, mode="644"):
         with open(self.root / "log", "a") as log:

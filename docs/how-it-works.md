@@ -26,6 +26,9 @@ For changing this project. To use it, you do not need this page.
 | | `restart.py` | after the write: waits for the router and finds out what it runs |
 | | `facts.py` | asks a router what it runs |
 | | `backup.py`, `flash.py` | save every flash partition of a router |
+| | `snapshot.py` | saves the running system, and restores it through `deploy.py` |
+| | `layout.py` | where a router keeps the firmware it runs |
+| | `firmware.py` | the formats inside an image |
 | | `collect.py` | copies a router's logs |
 | `workflow/` | `tools.py` | clones and runs openwrt-router-test |
 | | `series.py` | `each`: compiles every commit of a range |
@@ -42,6 +45,7 @@ Everything the tool makes is in `workspace/`, which git ignores:
       images/PROFILE/NAME/    the image, .config, packages.manifest, image.json
       backups/ROUTER/         settings saved before each deploy
       backups/ROUTER/TIME-flash/   from ./dev backup
+      snapshots/ROUTER/NAME/  from ./dev snapshot
       logs/ROUTER/TIME/       from ./dev collect
       tools/router-test/      openwrt-router-test
       bisect/PROFILE/         progress of a search

@@ -3,8 +3,8 @@
 Builds an OpenWrt image from any git repository, writes it to your router and
 tests it. You put a URL and an address in one file; the commands do the rest.
 
-**New.** Its own tests pass, but `backup`, `deploy` and the automatic return have not
-run on a real router yet. Use a router you can recover by hand.
+**New.** Its own tests pass, but `backup`, `deploy`, `restore` and the automatic return
+have not run on a real router yet. Use a router you can recover by hand.
 
 ## Quick start
 
@@ -48,6 +48,8 @@ For later, when something broke or the disk fills up:
 
 | Command | What it does | Does it touch the router? |
 |---|---|---|
+| `./dev snapshot` | saves the running system with its settings, see [Snapshot](docs/snapshot.md) | only reads |
+| `./dev restore` | writes a snapshot back | **writes the firmware**, after asking |
 | `./dev each` | compiles every commit of a series on its own | no |
 | `./dev bisect` | finds the commit that broke something | **writes the firmware many times**, asks once |
 | `./dev compare` | shows what differs between two images | no |
@@ -68,6 +70,7 @@ back by hand, so read [how](docs/deploy-safety.md) before the first deploy.
 - [Compile on another machine](docs/build-host.md): a faster PC builds, the image comes back here
 - [Several firmwares side by side](docs/profiles.md): forks, branches, your own source tree, old images
 - [Full backup](docs/full-backup.md): what `./dev backup` saves and what you can do with it
+- [Snapshot and restore](docs/snapshot.md): save a system that works and go back to it
 - [Before the write, and the way back](docs/deploy-safety.md): the checks, the settings backup, the rollback
 - [Testing](docs/testing.md): other suites, its own settings
 - [Finding the commit that broke it](docs/finding-a-bug.md): a worked example

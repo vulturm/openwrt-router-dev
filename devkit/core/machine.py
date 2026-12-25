@@ -53,11 +53,15 @@ class Machine:
         if done.returncode:
             raise CommandFailed(f"on {self}: could not write {path}: {done.stderr.decode(errors='replace').strip()}")
 
-    def read(self, path):
-        """The bytes of a file there."""
-        done = subprocess.run(self.argv(f"cat {quote(path)}"), stdin=subprocess.DEVNULL, capture_output=True)
+    def read(self, path, size=None):
+        """The bytes of a file there, or only the first `size`."""
+        return self.bytes(f"cat {quote(path)}" if size is None else f"head -c {size} {quote(path)}")
+
+    def bytes(self, script):
+        """Run it and return its output as it is."""
+        done = subprocess.run(self.argv(script), stdin=subprocess.DEVNULL, capture_output=True)
         if done.returncode:
-            raise CommandFailed(f"on {self}: could not read {path}: {done.stderr.decode(errors='replace').strip()}")
+            raise CommandFailed(f"on {self}: {done.stderr.decode(errors='replace').strip() or f'exit {done.returncode}'}")
         return done.stdout
 
 

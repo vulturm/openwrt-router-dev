@@ -16,6 +16,8 @@ from devkit.core.machine import CommandFailed, quote
 
 GUARD = "/etc/openwrt-router-dev-guard.sh"
 FAILED_LOG = "/root/openwrt-router-dev-failed.log"
+RC_LOCAL = "/etc/rc.local"
+HOOK = f"[ -x {GUARD} ] && {GUARD} </dev/null >/dev/null 2>&1 &"
 HOSTNAME = re.compile(r"[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?")
 
 
@@ -41,13 +43,25 @@ def plan(machine, router, facts, image):
 
 def arm(machine, planned):
     """Install the guard, before the write. Leaves nothing behind if that fails."""
-    guard = script("guard.sh").replace("@OLD@", planned.old).replace("@CHECK@", quote(planned.check))
     try:
-        machine.write(GUARD, guard.encode(), mode="755")
-        machine.run(script("arm.sh"))
+        machine.write(GUARD, _guard(planned), mode="755")
+        machine.run(f"HOOK={quote(HOOK)}\n" + script("arm.sh"))
     except CommandFailed as e:
         disarm(machine)
         raise UserError(f"could not prepare the automatic return, so nothing was written: {e}") from e
+
+
+def files_for_new_image(planned):
+    """The guard, for settings that do not come from the running system: {path: (content, mode)}.
+    A content can be a function; it gets the file from those settings, empty if there is none."""
+    def with_hook(rc_local):
+        return f"{HOOK}\n".encode() + (rc_local or b"exit 0\n")
+
+    return {GUARD: (_guard(planned), 0o755), RC_LOCAL: (with_hook, 0o644)}
+
+
+def _guard(planned):
+    return script("guard.sh").replace("@OLD@", planned.old).replace("@CHECK@", quote(planned.check)).encode()
 
 
 def disarm(machine):

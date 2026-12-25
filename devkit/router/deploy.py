@@ -24,9 +24,12 @@ from devkit.router.restart import ImageFailed                # callers use deplo
 
 IMAGE_THERE = "/tmp/openwrt-router-dev.bin"
 SETTINGS_THERE = "/tmp/openwrt-router-dev-settings.tar.gz"
+OTHER_SETTINGS_THERE = "/tmp/openwrt-router-dev-other-settings.tar.gz"
 
 
-def deploy(settings, router, image, yes=False, check_only=False):
+def deploy(settings, router, image, yes=False, check_only=False, settings_to_use=None):
+    """The new image gets the settings of the running system. For others, `settings_to_use` is a
+    function: it takes files to add, {path: (content, mode)}, and returns the archive to unpack."""
     machine = connect(router)
     with only_one(settings, router):
         data = _read_image(image)
@@ -37,24 +40,30 @@ def deploy(settings, router, image, yes=False, check_only=False):
         _show_what_changes(router, image, before, plan)
         _warn_without_full_backup(settings, router)
         _remove(machine, IMAGE_THERE)       # left by a deploy that lost its connection
-        preflight.enough_memory(machine, router, len(data))
+        other_settings = _other_settings(settings_to_use, plan)
+        preflight.enough_memory(machine, router, len(data) + 2 * len(other_settings))     # sysupgrade copies them
         saved = _save_settings(settings, machine, router)
 
         sysupgrade_may_run = False
         try:
             _copy_image(machine, router, data)
-            _test_image(machine, router)
+            if other_settings:
+                machine.write(OTHER_SETTINGS_THERE, other_settings, mode="600")
+                _compare_checksum(machine, OTHER_SETTINGS_THERE, other_settings)
+            _test_image(machine, router, bool(other_settings))
             preflight.image_is_for_this_board(machine, router, before)
             if check_only:
                 say.ok("every check passed; nothing was written")
                 return
             _ask(router, image, plan, yes)
             preflight.same_router_as_before(machine, router, before)
-            _compare_checksum(machine, data)
+            _compare_checksum(machine, IMAGE_THERE, data)
+            if other_settings:
+                _compare_checksum(machine, OTHER_SETTINGS_THERE, other_settings)
             if plan:
                 rollback.arm(machine, plan)
             sysupgrade_may_run = True     # and then it needs the files that _clean_up() removes
-            _start_sysupgrade(machine)
+            _start_sysupgrade(machine, bool(other_settings))
         finally:
             if not sysupgrade_may_run:
                 _clean_up(machine)
@@ -153,17 +162,29 @@ def _count_files(archive):
 def _copy_image(machine, router, data):
     say.step(f"copying the image to {router.name} ({len(data) // preflight.MB} MB)")
     machine.write(IMAGE_THERE, data, mode="600")
-    _compare_checksum(machine, data)
+    _compare_checksum(machine, IMAGE_THERE, data)
 
 
-def _compare_checksum(machine, data):
-    arrived = machine.out(f"sha256sum {IMAGE_THERE}").split(" ")[0]
+def _other_settings(settings_to_use, plan):
+    if not settings_to_use:
+        return b""
+    archive = settings_to_use(rollback.files_for_new_image(plan) if plan else {})
+    _count_files(archive)       # also checks that it is not damaged
+    return archive
+
+
+def _compare_checksum(machine, path, data):
+    arrived = machine.out(f"sha256sum {path}").split(" ")[0]
     if arrived != _sha256(data):
-        raise UserError("the copy of the image on the router is damaged; try again")
+        raise UserError(f"the copy in {path} on the router is damaged; try again")
 
 
-def _test_image(machine, router):
-    test = machine.run(f"sysupgrade -T {IMAGE_THERE}", check=False)
+def _sysupgrade_arguments(has_other_settings):
+    return f"-f {OTHER_SETTINGS_THERE} {IMAGE_THERE}" if has_other_settings else IMAGE_THERE
+
+
+def _test_image(machine, router, has_other_settings):
+    test = machine.run(f"sysupgrade -T {_sysupgrade_arguments(has_other_settings)}", check=False)
     _remove(machine, "/tmp/sysupgrade.meta")    # sysupgrade -T leaves it
     if test.returncode != 0:
         said = " / ".join((test.stdout + test.stderr).strip().splitlines()[-3:])
@@ -180,9 +201,9 @@ def _ask(router, image, plan, yes):
         raise UserError("stopped, nothing was written; answer y, or use --yes when there is no terminal")
 
 
-def _start_sysupgrade(machine):
+def _start_sysupgrade(machine, has_other_settings):
     # Detached, because sysupgrade ends every SSH session and would end together with its own.
-    done = machine.run(f"start-stop-daemon -S -b -x /sbin/sysupgrade -- {IMAGE_THERE}", check=False)
+    done = machine.run(f"start-stop-daemon -S -b -x /sbin/sysupgrade -- {_sysupgrade_arguments(has_other_settings)}", check=False)
     if done.returncode == 255:      # from ssh itself, so sysupgrade may well be running
         say.warn("the connection dropped while sysupgrade was starting; waiting to see what happens")
     elif done.returncode != 0:
@@ -195,6 +216,7 @@ def _clean_up(machine):
     if not rollback.disarm(machine):
         say.warn("could not remove the guard from the router; it removes itself at the next restart")
     _remove(machine, IMAGE_THERE)
+    _remove(machine, OTHER_SETTINGS_THERE)
 
 
 def _remove(machine, path):
