@@ -1,0 +1,12 @@
+# Defaults. Your own settings go in dev.local.toml (git ignores it), which wins.
+# Start with: ./dev init
+
+[build]
+host = ""               # where to compile, as user@address; empty = this machine
+dir = "workspace"       # where sources and downloads live there; relative = under this project, or under $HOME on a build host
+jobs = 0                # 0 = one per CPU
+min_free_gb = 12        # the build stops when the disk has less than this left
+
+[tools.router-test]     # cloned into workspace/tools the first time it is needed
+repo = "https://github.com/vulturm/openwrt-router-test"
+branch = "main"

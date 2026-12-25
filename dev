@@ -1,0 +1,140 @@
+#!/usr/bin/env python3
+"""Build an OpenWrt image, put it on a router, test it. Start with: ./dev init"""
+
+import argparse
+import sys
+
+from devkit import config
+from devkit.config import UserError
+
+
+def parser():
+    p = argparse.ArgumentParser(prog="./dev", description=__doc__, epilog="./dev COMMAND --help explains one command.")
+    sub = p.add_subparsers(dest="command", metavar="COMMAND", required=True)
+
+    def command(name, text):
+        return sub.add_parser(name, help=text, description=text)
+
+    def profile(c):
+        c.add_argument("profile", nargs="?", default="", help="which firmware; not needed when there is only one")
+
+    def router(c):
+        c.add_argument("--router", default="", help="instead of the profile's router")
+
+    command("init", "write dev.local.toml for you to fill in")
+    command("doctor", "check the settings, the machines and the disk; change nothing")
+    c = command("build", "fetch the source, compile it and keep the image")
+    profile(c)
+    c.add_argument("--name", default="", help="a name for the image; default: date, time and commit")
+    c.add_argument("--no-update", action="store_true", help="compile the source as it is, without fetching")
+    c.add_argument("-v", "--verbose", action="store_true", help="show what the compiler prints")
+    c = command("images", "list the images you kept")
+    profile(c)
+    c = command("deploy", "write an image to the router and wait until it is back")
+    profile(c)
+    router(c)
+    c.add_argument("--image", default="", help="an image name from ./dev images; default: the newest")
+    c.add_argument("--yes", action="store_true", help="do not ask")
+    c.add_argument("--check", action="store_true", help="run every check before the write, then stop")
+    c = command("test", "run openwrt-router-test against the router")
+    profile(c)
+    router(c)
+    c.add_argument("--suite", default="test", help="a target of its Makefile: test, active, crash, ... (default: test)")
+    c = command("each", "compile every commit of a series on its own")
+    profile(c)
+    c.add_argument("--range", required=True, dest="commits", metavar="BASE..TIP", help="the commits, as git names them")
+    c = command("bisect", "find the commit that broke something: build, deploy and test, halving each time")
+    profile(c)
+    router(c)
+    c.add_argument("--good", required=True, help="a commit that works")
+    c.add_argument("--bad", required=True, help="a later commit that does not")
+    c.add_argument("--suite", default="test", help="the openwrt-router-test target that tells them apart (default: test)")
+    c.add_argument("--only", default="", help="only the checks whose name matches")
+    c.add_argument("--build-only", action="store_true", help="look for the commit that does not compile; no router needed")
+    c.add_argument("--yes", action="store_true", help="do not ask at the start; every write then happens without a question")
+    c = command("patches", "check that every patch applies exactly, without fuzz")
+    profile(c)
+    c = command("compare", "show what differs between two images: packages, config, test results")
+    c.add_argument("old", help="an image name from ./dev images")
+    c.add_argument("new", help="another one")
+    c = command("backup", "save every flash partition of a router here; writes nothing on it")
+    c.add_argument("router", nargs="?", default="", help="which router; not needed when there is only one")
+    c = command("collect", "copy the logs of a router here, also those of a crash")
+    c.add_argument("router", nargs="?", default="", help="which router; not needed when there is only one")
+    c.add_argument("--other-partition", action="store_true",
+                   help="also the log a failed image left on the other partition; opening it can write to that partition")
+    c = command("prune", "delete old images, after asking")
+    profile(c)
+    c.add_argument("--keep", type=int, default=5, help="how many of the newest to keep per profile (default: 5)")
+    c.add_argument("--yes", action="store_true", help="do not ask")
+    c = command("up", "build, deploy and test, one after the other")
+    profile(c)
+    router(c)
+    c.add_argument("--yes", action="store_true", help="do not ask before the write")
+    return p
+
+
+def main(argv=None):
+    args = parser().parse_args(argv)
+    try:
+        if args.command == "init":
+            from devkit import doctor
+            return doctor.init(config.ROOT)
+        settings = config.load()
+        if args.command == "doctor":
+            from devkit import doctor
+            return doctor.doctor(settings)
+        if args.command == "images":
+            from devkit import images
+            return images.show(settings, settings.profile(args.profile) if args.profile else None)
+        if args.command == "compare":
+            from devkit import compare
+            return compare.compare(settings, args.old, args.new)
+        if args.command == "backup":
+            from devkit import backup
+            return backup.backup(settings, settings.router(args.router))
+        if args.command == "collect":
+            from devkit import collect
+            return collect.collect(settings, settings.router(args.router), args.other_partition)
+        if args.command == "prune":
+            from devkit import prune
+            return prune.prune(settings, settings.profile(args.profile) if args.profile else None, args.keep, yes=args.yes)
+        profile = settings.profile(args.profile)
+        if args.command == "patches":
+            from devkit import patches
+            return patches.check(settings, profile)
+        if args.command == "each":
+            from devkit import series
+            return series.each(settings, profile, args.commits)
+        if args.command == "bisect":
+            from devkit import bisect
+            router = None if args.build_only else settings.router(args.router or profile.router)
+            return bisect.bisect(settings, profile, router, args.good, args.bad, suite=args.suite, only=args.only, yes=args.yes)
+        router = None
+        if args.command != "build":       # before a long build, so that a missing router is found at once
+            router = settings.router(args.router or profile.router)
+        if args.command in ("build", "up"):
+            from devkit import build
+            image = build.build(settings, profile, name=getattr(args, "name", ""),
+                                update=not getattr(args, "no_update", False), verbose=getattr(args, "verbose", False))
+            if args.command == "build":
+                return 0
+        if args.command in ("deploy", "up"):
+            from devkit import deploy, images
+            if args.command == "deploy":
+                image = images.find(settings, profile, args.image)
+            deploy.deploy(settings, router, image, yes=args.yes, check_only=getattr(args, "check", False))
+            if args.command == "deploy":
+                return 0
+        from devkit import tools
+        return tools.router_test(settings, router, getattr(args, "suite", "test"))
+    except UserError as e:
+        print(f"ERROR: {e}", file=sys.stderr)
+        return 1
+    except KeyboardInterrupt:
+        print("stopped", file=sys.stderr)
+        return 130
+
+
+if __name__ == "__main__":
+    sys.exit(main())
