@@ -21,6 +21,37 @@ With more than one profile, name the one you mean:
 
 If they go to different routers, add `router = "lab"` to each.
 
+## Several router models
+
+Give each router its `model`, and each profile a `.config` for one model:
+
+```toml
+[routers.attic]
+host = "root@192.0.2.10"
+model = "linksys_mx4200v1"
+
+[routers.garage]
+host = "root@192.0.2.11"
+model = "linksys_mx5300"
+
+[profiles.stable-mx4200]
+repo = "https://github.com/openwrt/openwrt"
+branch = "openwrt-25.12"
+config = "config/local/mx4200.config"
+
+[profiles.fork-mx4200]
+repo = "https://git.example.org/me/openwrt"
+config = "config/local/mx4200.config"
+
+[profiles.stable-mx5300]
+repo = "https://github.com/openwrt/openwrt"
+branch = "openwrt-25.12"
+config = "config/local/mx5300.config"
+```
+
+The model is the text after `_DEVICE_` in the `.config`. `./dev doctor` lists which
+profile fits which router, and `./dev up stable-mx5300 attic` stops before the build.
+
 ## Your own .config
 
 In any OpenWrt source tree, run `make menuconfig`, pick the router and the

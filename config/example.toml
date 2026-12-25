@@ -7,6 +7,7 @@
 
 [routers.lab]
 host = "root@192.0.2.10"
+model = "linksys_mx4200v1"                       # what follows _DEVICE_ in the .config
 
 [profiles.main]                                  # one firmware you build; add as many as you like
 repo = "https://github.com/openwrt/openwrt"

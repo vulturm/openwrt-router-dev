@@ -4,7 +4,7 @@ import shutil
 import subprocess
 from concurrent.futures import ThreadPoolExecutor
 
-from devkit.core import say
+from devkit.core import match, say
 from devkit.doctor import checks
 from devkit.doctor.checks import Report
 from devkit.core.machine import Machine
@@ -70,4 +70,16 @@ def _what_is_not_configured(settings):
         report.bad("there is no profile; add one to config/local/settings.toml (./dev init writes an example)")
     if not settings.routers:
         report.warn("there is no router; ./dev build works, but deploy and test need one in config/local/settings.toml")
+    for profile in settings.profiles.values():
+        _say_which_routers_fit(report, settings, profile)
     return report
+
+
+def _say_which_routers_fit(report, settings, profile):
+    fitting = [r.name for r in settings.routers.values() if match.fits(settings, profile, r)]
+    if fitting:
+        report.ok(f"{profile.name} fits {', '.join(fitting)}")
+    router = settings.routers.get(profile.router)
+    if router and match.fits(settings, profile, router) is False:
+        report.bad(f"{profile.name} goes to {router.name}, a {router.model}, but its config builds for "
+                   f"{', '.join(sorted(match.models_of(settings, profile)))}")

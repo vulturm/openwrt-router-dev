@@ -4,7 +4,7 @@
 import argparse
 import sys
 
-from devkit.core import config
+from devkit.core import config, match
 from devkit.core.config import UserError
 
 
@@ -127,10 +127,13 @@ def main(argv=None):
         if args.command == "bisect":
             from devkit.workflow import bisect
             router = None if args.build_only else settings.router(args.router or profile.router)
+            if router:
+                match.refuse_wrong_model(settings, profile, router)
             return bisect.bisect(settings, profile, router, args.good, args.bad, suite=args.suite, only=args.only, yes=args.yes)
         router = None
         if args.command != "build":       # before a long build, so that a missing router is found at once
             router = settings.router(args.router or profile.router)
+            match.refuse_wrong_model(settings, profile, router)
         if args.command in ("build", "up"):
             from devkit.build import build
             image = build.build(settings, profile, name=getattr(args, "name", ""),
