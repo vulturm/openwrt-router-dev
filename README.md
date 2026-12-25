@@ -26,15 +26,22 @@ host = "root@192.0.2.10"
 [profiles.mx4200]
 repo = "https://github.com/vulturm/openwrt-ppe-nss"
 branch = "mx4200-atf-kernel-7.3-20261221"
-config = ["config/mx4200v1.config", "config/mx4200v1-hk212.config"]
-feeds = "config/nss.feeds.conf"
+config = ["config/mx4200v1/base.config", "config/mx4200v1/hk212.config"]
+feeds = "config/mx4200v1/feeds.conf"
 ```
 
 This one is for a Linksys MX4200v1. For another router, set your own `repo` and make
-your own `.config`: the first lines of `config/mx4200v1.config` say how. The first build is slow, often over an hour.
+your own `.config`: the first lines of `config/mx4200v1/base.config` say how. The first build is slow, often over an hour.
 
-Everything of yours goes in `config/local/`: that file, your `.config` files, your
-feeds. Git ignores the folder, so an update never touches it. Copy it to keep it.
+`config/` has a folder for each router model:
+
+    config/
+      mx4200v1/          base.config, hk212.config, feeds.conf, hooks-example/
+      local/             yours, not in git
+        settings.toml    your routers and firmwares
+        MODEL/           your .config files, feeds and scripts for that model
+
+An update never touches `config/local/`. Copy it somewhere to keep it.
 
 ## Commands
 

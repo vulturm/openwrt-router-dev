@@ -3,15 +3,17 @@
 For what this project does not do: add files to an image, install something after a
 deploy, send yourself a message.
 
-    cp -r config/hooks-example config/local/hooks
+    mkdir -p config/local/mx4200v1
+    cp -r config/mx4200v1/hooks-example config/local/mx4200v1/hooks
 
 and in the profile:
 
 ```toml
-hooks = "config/local/hooks"
+hooks = "config/local/mx4200v1/hooks"
 ```
 
-`config/local/` is not in git, so your scripts stay yours.
+`config/local/` is not in git, so your scripts stay yours. Each
+profile names its own folder; two profiles can name the same one.
 
 | Folder | When | Where |
 |---|---|---|

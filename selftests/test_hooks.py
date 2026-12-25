@@ -47,7 +47,7 @@ class Scripts(unittest.TestCase):
             self.scripts(Profile("main", repo="x", hooks="gone"))
 
     def test_the_examples_are_valid(self):
-        profile = Profile("main", repo="x", hooks="config/hooks-example")
+        profile = Profile("main", repo="x", hooks="config/mx4200v1/hooks-example")
         for moment in ("before-build", "after-deploy"):
             self.assertTrue(hooks.scripts(Settings(Build(), {}, {}, {}, ROOT), profile, moment))
 

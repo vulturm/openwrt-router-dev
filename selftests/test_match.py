@@ -34,7 +34,7 @@ class Match(unittest.TestCase):
 
     def test_the_example_config(self):
         settings = Settings(Build(), {}, {}, {}, ROOT)
-        self.assertEqual(match.models_of(settings, Profile("x", config=("config/mx4200v1.config",))), {"linksys_mx4200v1"})
+        self.assertEqual(match.models_of(settings, Profile("x", config=("config/mx4200v1/base.config",))), {"linksys_mx4200v1"})
 
     def test_wrong_model_is_refused(self):
         settings, profile = self.setup(ONE_MODEL)
