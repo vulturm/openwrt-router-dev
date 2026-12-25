@@ -22,7 +22,7 @@ class LinksysTwoSystems:
     The kernel is written as it is; the root filesystem is a UBI volume."""
 
     # Boards on which a snapshot was really restored. The layout alone does not prove that it works.
-    restored_on = ()
+    restored_on = ("linksys,mx4200v1",)
 
     @staticmethod
     def matches(facts):

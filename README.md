@@ -7,8 +7,8 @@ The tests are a project of their own,
 [openwrt-router-test](https://github.com/vulturm/openwrt-router-test). `./dev test`
 fetches it by itself. It also works alone, on a router you flashed in another way.
 
-**New.** Its own tests pass, but `backup`, `deploy`, `restore` and the automatic return
-have not run on a real router yet. Use a router you can recover by hand.
+**New.** `backup`, `deploy`, `restore` and the automatic return were tried on one real
+router, a Linksys MX4200v1. With any other model, use a router you can recover by hand.
 
 ## Quick start
 
