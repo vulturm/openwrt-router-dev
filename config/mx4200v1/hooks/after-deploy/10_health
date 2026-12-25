@@ -1,0 +1,8 @@
+#!/bin/sh
+# A first look at the new image: uptime, free memory, WiFi interfaces and kernel crashes.
+ssh "$DEV_ROUTER_HOST" '
+	uptime
+	free
+	iw dev | grep -E "Interface|ssid|channel"
+	dmesg | grep -iE "oops|BUG:|firmware crash" || echo "no oops in the kernel log"
+'

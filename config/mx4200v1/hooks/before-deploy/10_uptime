@@ -1,0 +1,3 @@
+#!/bin/sh
+# How long the router has been up, and under what load.
+ssh "$DEV_ROUTER_HOST" uptime

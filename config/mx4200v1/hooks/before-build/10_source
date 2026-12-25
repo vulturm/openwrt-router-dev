@@ -1,0 +1,4 @@
+#!/bin/sh
+# What is about to be compiled, and the free disk space. This goes to the log of the build.
+git log -3 --oneline
+df -h .

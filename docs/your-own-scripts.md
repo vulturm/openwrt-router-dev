@@ -12,6 +12,9 @@ and in the profile:
 hooks = "config/local/mx4200v1/hooks"
 ```
 
+The three scripts that come with it only look: the source, the uptime, the health of the
+new image. Change them, or add your own next to them.
+
 `config/local/` is not in git, so your scripts stay yours. Each
 profile names its own folder; two profiles can name the same one.
 
