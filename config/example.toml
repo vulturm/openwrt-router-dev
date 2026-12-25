@@ -10,9 +10,11 @@ host = "root@192.0.2.10"
 model = "linksys_mx4200v1"              # what follows _DEVICE_ in the .config
 rollback = "linksys-dual-boot"          # goes back to the old firmware if the new one has no network
 
-[profiles.nss]                          # one firmware you build; add as many as you like
+# One firmware you build; add as many as you like. This one runs on our own MX4200v1.
+[profiles.mx4200]
 repo = "https://github.com/vulturm/openwrt-ppe-nss"
-branch = "nss-restart-fixes"
-config = "config/mx4200v1-nss.config"   # a .config or a diffconfig
+branch = "mx4200-atf-kernel-7.3-20261221"
+config = ["config/mx4200v1.config", "config/mx4200v1-hk212.config"]     # each on top of the one before
 feeds = "config/nss.feeds.conf"         # only for a repo that needs other feeds than its own
 router = "lab"
+#hooks = "config/local/hooks"           # your own scripts, see docs/your-own-scripts.md

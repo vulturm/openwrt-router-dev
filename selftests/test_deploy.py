@@ -9,7 +9,7 @@ import unittest
 from unittest import mock
 
 from devkit.router import backup, deploy, restart, rollback
-from devkit.core.config import Build, Router, Settings, UserError
+from devkit.core.config import Build, Profile, Router, Settings, UserError
 from devkit.build.images import Image
 from selftests.test_rollback import DUAL_BOOT, GUARD, OLD_FIRMWARE, VERDICT, FakeRouterCase
 
@@ -254,6 +254,48 @@ class BeforeTheWrite(DeployCase):
         self.fails("did not start")
         self.assertFalse(self.router.has(IMAGE_THERE))
         self.assert_no_guard()
+
+
+class YourScripts(DeployCase):
+    def setUp(self):
+        super().setUp()
+        profile = Profile("main", repo="https://example.org/a", hooks="hooks")
+        self.settings = Settings(Build(), {}, {"main": profile}, {}, root=self.temp)
+        self.script("before-deploy/10_first")
+        self.script("after-deploy/10_last")
+
+    def script(self, name, code="true"):
+        file = self.temp / "hooks" / name
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_text(f'#!/bin/sh\necho "{name} $DEV_ROUTER_HOST $DEV_IMAGE" >> ran\n{code}\n')
+        file.chmod(0o755)
+
+    def ran(self):
+        file = self.temp / "ran"
+        return [line.split()[0] for line in file.read_text().splitlines()] if file.exists() else []
+
+    def test_before_and_after(self):
+        self.events = [self.goes_away, self.new_image_starts, self.router.run_guard]
+        self.deploy()
+        self.assertEqual(self.ran(), ["before-deploy/10_first", "after-deploy/10_last"])
+        self.assertIn(f"root@192.0.2.10 {self.image.path}", (self.temp / "ran").read_text())
+
+    def test_none_of_them_with_check(self):
+        self.deploy(check_only=True)
+        self.assertEqual(self.ran(), [])
+
+    def test_a_failure_before_the_write_stops_it(self):
+        self.script("before-deploy/20_fails", "exit 4")
+        self.script("before-deploy/30_never")
+        self.fails("20_fails failed with exit code 4")
+        self.assertEqual(self.ran(), ["before-deploy/10_first", "before-deploy/20_fails"])
+        self.assert_nothing_left()
+
+    def test_not_after_an_image_that_went_back(self):
+        self.router.put("ping-fails")
+        with self.assertRaises(UserError):
+            self.deploy()
+        self.assertNotIn("after-deploy/10_last", self.ran())
 
 
 class TheWrite(DeployCase):

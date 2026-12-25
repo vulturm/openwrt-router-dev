@@ -37,8 +37,9 @@ class Profile:
     repo: str = ""             # cloned into the workspace of the build machine...
     branch: str = ""
     source: str = ""           # ...or a tree that is already there, used as it is, never reset
-    config: str = ""           # a .config or diffconfig in this project; empty = the tree's own .config
-    feeds: str = ""            # a feeds.conf in this project; empty = the tree's own
+    config: tuple = ()         # .config files or diffconfigs in this project, each on top of the one before; none = the tree's own
+    feeds: tuple = ()          # feeds.conf files in this project, joined; none = the tree's own
+    hooks: str = ""            # a folder with your own scripts, see hooks.py
     image: str = "*sysupgrade.bin"   # which built file is the image
     router: str = ""
 
@@ -102,14 +103,23 @@ def _make(kind, section, values, **fixed):
     unknown = sorted(set(values) - known)
     if unknown:
         raise UserError(f"[{section}] has an unknown setting: {', '.join(unknown)} (known: {', '.join(sorted(known))})")
-    for key, value in values.items():
-        wanted = kind.__dataclass_fields__[key].type
-        if type(value) is not wanted:
-            raise UserError(f"[{section}] {key} must be {'a number' if wanted is int else 'text in quotes'}")
+    checked = {key: _check_type(f"[{section}] {key}", value, kind.__dataclass_fields__[key].type)
+               for key, value in values.items()}
     try:
-        return kind(**fixed, **values)
+        return kind(**fixed, **checked)
     except TypeError as e:
         raise UserError(f"[{section}] is not complete: {e}") from e
+
+
+def _check_type(setting, value, wanted):
+    if wanted is tuple:             # one text, or a list of them
+        texts = [value] if isinstance(value, str) else value
+        if not isinstance(texts, list) or not all(isinstance(text, str) for text in texts):
+            raise UserError(f"{setting} must be text in quotes, or a list of them")
+        return tuple(texts)
+    if type(value) is not wanted:
+        raise UserError(f"{setting} must be {'a number' if wanted is int else 'text in quotes'}")
+    return value
 
 
 def _named(kind, section, table):

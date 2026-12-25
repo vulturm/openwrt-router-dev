@@ -9,6 +9,7 @@ import sys
 import tempfile
 import time
 import unittest
+from dataclasses import replace
 from pathlib import Path
 from unittest import mock
 
@@ -56,7 +57,7 @@ class BuildCase(unittest.TestCase):
         (self.repo / ".gitignore").write_text(IGNORED)
         self.first = self.commit("true # first")
         (self.root / "my.config").write_text("CONFIG_A=y\n")
-        self.profile = Profile("main", repo=str(self.repo), config="my.config")
+        self.profile = Profile("main", repo=str(self.repo), config=("my.config",))
         self.settings = Settings(Build(min_free_gb=0, jobs=2), {}, {}, {}, root=self.root)
         self.tree = self.root / "workspace/src/main"
         self.series_tree = self.root / "workspace/src/main.series"
@@ -141,9 +142,9 @@ chmod +x staging_dir/host/bin/unsquashfs4""")
         git(self.repo, "checkout", "-q", "-b", "other")
         other = self.commit("true # other")
         git(self.repo, "checkout", "-q", "main")
-        self.assertEqual(self.build(Profile("main", repo=str(self.repo), branch="other", config="my.config")).commit, other)
+        self.assertEqual(self.build(Profile("main", repo=str(self.repo), branch="other", config=("my.config",))).commit, other)
         with self.assertRaisesRegex(UserError, "no branch named nope"):
-            self.build(Profile("main", repo=str(self.repo), branch="nope", config="my.config"))
+            self.build(Profile("main", repo=str(self.repo), branch="nope", config=("my.config",)))
 
     def test_uncommitted_changes_are_refused_or_built_as_they_are(self):
         self.build()
@@ -189,6 +190,25 @@ chmod +x staging_dir/host/bin/unsquashfs4""")
 
 
 class ConfigAndFeeds(BuildCase):
+    def test_later_config_wins(self):
+        (self.root / "extras.config").write_text("# CONFIG_A is not set\nCONFIG_B=y")
+        (self.root / "my.config").write_text("CONFIG_A=y\nCONFIG_C=y\n")
+        image = self.build(replace(self.profile, config=("my.config", "extras.config")))
+        self.assertEqual((image.dir / ".config").read_text(), "# CONFIG_A is not set\nCONFIG_C=y\nCONFIG_B=y\n")
+        self.assertNotIn("did not keep", self.output.getvalue())
+
+    def test_your_scripts_run_in_order_in_the_tree(self):
+        folder = self.root / "hooks/before-build"
+        folder.mkdir(parents=True)
+        for name, text in (("20_b", "CONFIG_LAST=y"), ("10_a", "CONFIG_$DEV_PROFILE=y"), ("30_c.off", "CONFIG_OFF=y")):
+            (folder / name).write_text(f'#!/bin/sh\necho "{text}" >> .config\n')
+            (folder / name).chmod(0o755)
+        profile = replace(self.profile, hooks="hooks")
+        self.assertEqual((self.build(profile).dir / ".config").read_text(), "CONFIG_A=y\nCONFIG_main=y\nCONFIG_LAST=y\n")
+        (folder / "10_a").write_text("#!/bin/sh\nexit 3\n")
+        with self.assertRaisesRegex(UserError, "before-build/10_a failed"):
+            self.build(profile)
+
     def test_lost_option_is_named(self):
         (self.root / "my.config").write_text("CONFIG_A=y\nCONFIG_GONE=m\n# CONFIG_B is not set\n")
         self.build()
@@ -202,7 +222,7 @@ class ConfigAndFeeds(BuildCase):
 
     def test_missing_config_file(self):
         with self.assertRaisesRegex(UserError, "config: cannot read nope"):
-            self.build(Profile("main", repo=str(self.repo), config="nope"))
+            self.build(Profile("main", repo=str(self.repo), config=("nope",)))
 
     def test_a_config_changed_by_hand_is_kept(self):
         self.build()
@@ -214,7 +234,7 @@ class ConfigAndFeeds(BuildCase):
 
     def test_feeds_file_comes_and_goes(self):
         (self.root / "my.feeds").write_text("src-link x /x\n")
-        self.build(Profile("main", repo=str(self.repo), config="my.config", feeds="my.feeds"))
+        self.build(Profile("main", repo=str(self.repo), config=("my.config",), feeds=("my.feeds",)))
         self.assertEqual((self.tree / "feeds.conf").read_text(), "src-link x /x\n")
         self.build()
         self.assertFalse((self.tree / "feeds.conf").exists())
@@ -225,7 +245,7 @@ class SourceTree(BuildCase):
     def test_only_the_config_is_written(self):
         (self.repo / "package/feeds").mkdir(parents=True)
         (self.repo / "code").write_text("true # not committed\n")
-        image = self.build(Profile("main", source=str(self.repo), config="my.config"))
+        image = self.build(Profile("main", source=str(self.repo), config=("my.config",)))
         self.assertEqual(image.commit, f"{self.first}+changes")
         self.assertEqual((self.repo / ".config").read_text(), "CONFIG_A=y\n")
         self.assertFalse((self.repo / "dl").exists())
@@ -233,7 +253,7 @@ class SourceTree(BuildCase):
 
     def test_missing_tree(self):
         with self.assertRaisesRegex(UserError, "no source tree at"):
-            self.build(Profile("main", source="nope", config="my.config"))
+            self.build(Profile("main", source="nope", config=("my.config",)))
 
 
 class Failures(BuildCase):
@@ -274,7 +294,7 @@ class Failures(BuildCase):
 
     def test_no_matching_image(self):
         with self.assertRaisesRegex(UserError, "nothing that matches.*It made: .*sysupgrade.bin"):
-            self.build(Profile("main", repo=str(self.repo), config="my.config", image="*.itb"))
+            self.build(Profile("main", repo=str(self.repo), config=("my.config",), image="*.itb"))
 
     def test_progress_and_verbose(self):
         self.commit("sleep 3")
@@ -294,7 +314,7 @@ from devkit.build import build
 from devkit.core.config import Build, Profile, Settings
 root = Path(sys.argv[1])
 settings = Settings(Build(min_free_gb=0, jobs=2), {}, {}, {}, root=root)
-build.build(settings, Profile("main", repo=str(root / "upstream"), config="my.config"))
+build.build(settings, Profile("main", repo=str(root / "upstream"), config=("my.config",)))
 """
 
 

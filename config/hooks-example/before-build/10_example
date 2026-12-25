@@ -1,0 +1,5 @@
+#!/bin/sh
+set -e
+# In the source tree. Puts a text file in the image.
+mkdir -p files/etc
+echo "built from profile $DEV_PROFILE" > files/etc/my-note

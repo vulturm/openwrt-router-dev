@@ -25,7 +25,7 @@ class Match(unittest.TestCase):
 
     def setup(self, text, **profile):
         (self.root / "my.config").write_text(text)
-        profile = Profile("main", repo="https://example.org/a", **{"config": "my.config", **profile})
+        profile = Profile("main", repo="https://example.org/a", **{"config": ("my.config",), **profile})
         return Settings(Build(), {"attic": ATTIC, "garage": GARAGE}, {"main": profile}, {}, self.root), profile
 
     def test_models_in_a_config(self):
@@ -34,7 +34,7 @@ class Match(unittest.TestCase):
 
     def test_the_example_config(self):
         settings = Settings(Build(), {}, {}, {}, ROOT)
-        self.assertEqual(match.models_of(settings, Profile("x", config="config/mx4200v1-nss.config")), {"linksys_mx4200v1"})
+        self.assertEqual(match.models_of(settings, Profile("x", config=("config/mx4200v1.config",))), {"linksys_mx4200v1"})
 
     def test_wrong_model_is_refused(self):
         settings, profile = self.setup(ONE_MODEL)
@@ -44,7 +44,7 @@ class Match(unittest.TestCase):
 
     def test_not_known_is_not_refused(self):
         for text, profile, router in ((ONE_MODEL, {}, Router("x", "root@192.0.2.12")), ("", {}, ATTIC),
-                                        (ONE_MODEL, {"config": ""}, ATTIC), (ONE_MODEL, {"config": "gone"}, ATTIC)):
+                                        (ONE_MODEL, {"config": ()}, ATTIC), (ONE_MODEL, {"config": ("gone",)}, ATTIC)):
             settings, profile = self.setup(text, **profile)
             self.assertIsNone(match.fits(settings, profile, router))
             match.refuse_wrong_model(settings, profile, router)

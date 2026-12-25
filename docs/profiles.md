@@ -76,6 +76,20 @@ feeds = "config/local/fork.feeds.conf"
 It replaces the feeds of the source tree, so start from a copy of its
 `feeds.conf.default`.
 
+## One config on top of another
+
+`config` and `feeds` can be lists. Keep what is common in one file, and what is only
+yours in a small one:
+
+```toml
+[profiles.fork]
+repo = "https://git.example.org/me/openwrt"
+config = ["config/local/my-router.config", "config/local/my-extras.config"]
+feeds = ["config/local/fork.feeds.conf", "config/local/my-extras.feeds.conf"]
+```
+
+When two files set the same option, the later one wins.
+
 ## A source tree you already have
 
 Use `source` instead of `repo`:

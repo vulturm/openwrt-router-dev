@@ -14,7 +14,7 @@ import tarfile
 import time
 import zlib
 
-from devkit.core import say
+from devkit.core import hooks, say
 from devkit.router import backup, preflight, restart, rollback
 from devkit.core.config import UserError
 from devkit.router.facts import describe, running            # callers use deploy.running
@@ -57,6 +57,7 @@ def deploy(settings, router, image, yes=False, check_only=False, allow_missing_f
                 say.ok("every check passed; nothing was written")
                 return
             _ask(router, image, plan, yes)
+            _run_your_scripts(settings, hooks.BEFORE_DEPLOY, router, image)
             preflight.same_router_as_before(machine, router, before)
             _compare_checksum(machine, IMAGE_THERE, data)
             if other_settings:
@@ -75,6 +76,13 @@ def deploy(settings, router, image, yes=False, check_only=False, allow_missing_f
             preflight.nothing_else_at_work(machine, router, before)     # it may hang, and still write later
             _clean_up(machine)
             raise
+        _run_your_scripts(settings, hooks.AFTER_DEPLOY, router, image)
+
+
+def _run_your_scripts(settings, moment, router, image):
+    profile = settings.profiles.get(image.profile)      # a snapshot has none
+    if profile:
+        hooks.run(settings, profile, moment, router, image)
 
 
 def _read_image(image):

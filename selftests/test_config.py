@@ -34,7 +34,15 @@ class Config(unittest.TestCase):
         settings = self.load((ROOT / "config/example.toml").read_text(), (ROOT / "config/defaults.toml").read_text())
         self.assertEqual(settings.profile().router, "lab")
         self.assertIn("router-test", settings.tools)
-        self.assertTrue((ROOT / settings.profile().config).is_file())
+        for file in (*settings.profile().config, *settings.profile().feeds):
+            self.assertTrue((ROOT / file).is_file(), file)
+
+    def test_one_config_or_a_list(self):
+        for text, files in (('"a"', ("a",)), ('["a", "b"]', ("a", "b"))):
+            self.assertEqual(self.load(f"{GOOD}config = {text}").profile().config, files)
+        for text in ("2", '["a", 2]'):
+            with self.assertRaisesRegex(UserError, "config must be text in quotes, or a list"):
+                self.load(f"{GOOD}config = {text}")
 
     def test_no_files_at_all(self):
         self.assertEqual(config.load(self.root).profiles, {})

@@ -124,14 +124,24 @@ configure() {
 		put_file .config
 	elif [ ! -f .config ]; then
 		fail "there is no .config in $DEV_TREE; set config in the profile"
-	elif [ "$DEV_KIND" = source ]; then
+	elif [ "$DEV_KIND" = source ] && [ -z "$(ls "$DEV_RUN/before-build")" ]; then
 		return
 	fi
+	run_your_scripts
 	try "make defconfig" make defconfig
 	cp .config "$DEV_STATE/.config"
 	if [ -f "$DEV_RUN/.config" ]; then
 		warn_about_lost_options
 	fi
+}
+
+# With the feeds installed and .config in place, and before make defconfig completes it.
+run_your_scripts() {
+	for script in "$DEV_RUN"/before-build/*; do
+		[ -e "$script" ] || return 0
+		tell step "before-build: ${script##*/}"
+		try "before-build/${script##*/}" "$script"
+	done
 }
 
 # Puts $DEV_RUN/FILE in the tree. $DEV_STATE/FILE is how we left it last time: if it

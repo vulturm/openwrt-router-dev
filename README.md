@@ -23,15 +23,15 @@ The smallest useful `config/local/settings.toml`:
 [routers.lab]
 host = "root@192.0.2.10"
 
-[profiles.nss]
+[profiles.mx4200]
 repo = "https://github.com/vulturm/openwrt-ppe-nss"
-branch = "nss-restart-fixes"
-config = "config/mx4200v1-nss.config"
+branch = "mx4200-atf-kernel-7.3-20261221"
+config = ["config/mx4200v1.config", "config/mx4200v1-hk212.config"]
 feeds = "config/nss.feeds.conf"
 ```
 
 This one is for a Linksys MX4200v1. For another router, set your own `repo` and make
-your own `.config`: its first lines say how. The first build is slow, often over an hour.
+your own `.config`: the first lines of `config/mx4200v1.config` say how. The first build is slow, often over an hour.
 
 Everything of yours goes in `config/local/`: that file, your `.config` files, your
 feeds. Git ignores the folder, so an update never touches it. Copy it to keep it.
@@ -80,6 +80,7 @@ back by hand, so read [how](docs/deploy-safety.md) before the first deploy.
 - [Testing](docs/testing.md): other suites, its own settings
 - [Finding the commit that broke it](docs/finding-a-bug.md): a worked example
 - [Patches and fuzz](docs/patches.md): when a patch applies, but not where you think
+- [Your own scripts](docs/your-own-scripts.md): something extra before a build or after a deploy
 - [Every setting](docs/settings.md): the reference table
 - [Troubleshooting](docs/troubleshooting.md): what the error means and what to do
 - [How it works](docs/how-it-works.md): for changing this project

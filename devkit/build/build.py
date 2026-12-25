@@ -15,12 +15,13 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from devkit.build import images
-from devkit.core import say
+from devkit.core import hooks, say
 from devkit.core.config import NAME, UserError
 from devkit.core.machine import Machine, build_dir, quote, source_dir
 
 SCRIPTS = Path(__file__).parent / "scripts"
 COMMIT = re.compile(r"[\w@][\w./~^@{}-]*", re.ASCII)     # no dash first: git would take it for an option
+OPTION = re.compile(r"(?:# )?(CONFIG_[^=\s]+)(?:=| is not set)")
 
 DISK_CHECK_SECONDS = 5
 PROGRESS_SECONDS = 60
@@ -36,6 +37,7 @@ def build(settings, profile, name="", update=True, verbose=False, ref=""):
     if name:
         _check_name_is_free(settings, profile, name)
     inputs = _read_inputs(settings, profile)
+    scripts = hooks.scripts(settings, profile, hooks.BEFORE_BUILD)
     tree = _series_tree(settings, profile) if ref else _tree(settings, profile)
     machine = Machine(settings.build.host)
     report = Report(settings, profile, name)
@@ -43,6 +45,9 @@ def build(settings, profile, name="", update=True, verbose=False, ref=""):
     with _exchange_directory(settings, profile, machine) as exchange:
         for file, data in inputs.items():
             machine.write(f"{exchange}/{file}", data)
+        machine.run(f"mkdir {quote(exchange)}/before-build")
+        for script in scripts:
+            machine.write(f"{exchange}/before-build/{script.name}", script.read_bytes(), mode="755")
         variables = _variables(settings, profile, tree) | {
             "RUN": exchange, "REF": ref, "UPDATE": update, "VERBOSE": verbose,
             "BUILD_SCRIPT": _text("source.sh", "build.sh"),
@@ -87,7 +92,7 @@ def _read_inputs(settings, profile):
     """The files of this project that the build needs, by the name they get in the tree."""
     inputs = {}
     if profile.config:
-        inputs[".config"] = _read_input(settings, profile, "config", profile.config)
+        inputs[".config"] = _last_of_each_option(_read_input(settings, profile, "config", profile.config))
     if profile.feeds and profile.source:
         say.warn(f"[profiles.{profile.name}] feeds is not used together with source; that tree has its own")
     elif profile.feeds:
@@ -95,11 +100,25 @@ def _read_inputs(settings, profile):
     return inputs
 
 
-def _read_input(settings, profile, setting, file):
-    try:
-        return (Path(settings.root) / file).read_bytes()
-    except OSError as e:
-        raise UserError(f"[profiles.{profile.name}] {setting}: cannot read {file}: {e.strerror}") from e
+def _read_input(settings, profile, setting, files):
+    """The files one after the other, each ending in a new line."""
+    text = ""
+    for file in files:
+        try:
+            text += (settings.root / file).read_text().rstrip("\n") + "\n"
+        except OSError as e:
+            raise UserError(f"[profiles.{profile.name}] {setting}: cannot read {file}: {e.strerror}") from e
+    return text.encode()
+
+
+def _last_of_each_option(config):
+    """A later file wins. Both "CONFIG_X=y" and "# CONFIG_X is not set" are about CONFIG_X."""
+    options = {}
+    for line in config.decode().splitlines():
+        option = OPTION.match(line)
+        if option:
+            options[option[1]] = line
+    return "".join(f"{line}\n" for line in options.values()).encode()
 
 
 # --- places on the build machine ---
@@ -156,7 +175,7 @@ def _variables(settings, profile, tree):
     """What every script needs to know. Empty means no."""
     return {
         "KIND": tree.kind, "TREE": tree.path, "STATE": tree.state, "LOG": tree.log,
-        "HOME": _tree(settings, profile).path,
+        "HOME": _tree(settings, profile).path, "PROFILE": profile.name,
         "REPO": profile.repo, "BRANCH": profile.branch, "IMAGE": profile.image,
         "JOBS": settings.build.jobs, "MIN_FREE_GB": settings.build.min_free_gb,
         "REMOTE": bool(settings.build.host),

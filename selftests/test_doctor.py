@@ -124,7 +124,7 @@ class BuildMachine(Case):
 class Profiles(Case):
     def check(self, done=None, **profile):
         self.fake = Fake(done or answer("abc\trefs/heads/main\n"))
-        profile = {"repo": "https://example.org/a", "config": "my.config", **profile}
+        profile = {"repo": "https://example.org/a", "config": ("my.config",), **profile}
         return report_of(checks.profile, self.fake, self.settings(), Profile("main", **profile))
 
     def test_good(self):
@@ -133,20 +133,20 @@ class Profiles(Case):
 
     def test_config_without_what_the_way_back_needs(self):
         settings = self.settings(routers={"lab": Router("lab", "root@192.0.2.10", rollback="linksys-dual-boot")})
-        profile = Profile("main", repo="https://example.org/a", config="my.config")
+        profile = Profile("main", repo="https://example.org/a", config=("my.config",))
         report = report_of(checks.profile, Fake(answer("abc\trefs/heads/main\n")), settings, profile)
         self.assertIn("uboot-envtools", texts(report, say.warn))
 
     def test_missing_config_and_config_without_target(self):
-        self.assertIn("there is no x.config", texts(self.check(config="x.config")))
+        self.assertIn("there is no x.config", texts(self.check(config=("x.config",))))
         (self.root / "my.config").write_text("# CONFIG_TARGET_x86 is not set\nCONFIG_PACKAGE_luci=y\n")
         self.assertIn("names no CONFIG_TARGET", texts(self.check()))
 
     def test_missing_feeds(self):
-        self.assertIn("there is no my.feeds", texts(self.check(feeds="my.feeds")))
+        self.assertIn("there is no my.feeds", texts(self.check(feeds=("my.feeds",))))
 
     def test_clone_without_a_config_is_a_warning(self):
-        self.assertTrue(texts(self.check(config=""), say.warn))
+        self.assertTrue(texts(self.check(config=()), say.warn))
 
     def test_repo_and_branch(self):
         self.assertIn("cannot read", texts(self.check(answer(stderr="fatal: no access", code=128))))
@@ -159,7 +159,7 @@ class Profiles(Case):
 
     def test_example_config_names_a_target(self):
         settings = self.settings(root=ROOT)
-        profile = Profile("main", repo="https://example.org/a", config="config/mx4200v1-nss.config")
+        profile = Profile("main", repo="https://example.org/a", config=("config/mx4200v1.config",))
         self.assertFalse(report_of(checks.profile, Fake(answer("abc\trefs/heads/main\n")), settings, profile).failed)
 
 

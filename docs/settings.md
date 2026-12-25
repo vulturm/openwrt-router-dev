@@ -39,8 +39,9 @@ See [Several firmwares side by side](profiles.md).
 | `repo` | empty | the git URL to clone on the build machine |
 | `branch` | empty | the branch to build; empty means the default branch of the repo |
 | `source` | empty | a source tree that is already on the build machine; it is used as it is and never reset; a relative path starts where `dir` does |
-| `config` | empty | a `.config` or diffconfig in this project; empty means the one in the source tree, and a fresh clone has none |
-| `feeds` | empty | a `feeds.conf` in this project; empty means the one in the source tree; not used together with `source` |
+| `config` | empty | a `.config` or diffconfig in this project, or a list of them, each on top of the one before; empty means the one in the source tree, and a fresh clone has none |
+| `feeds` | empty | a `feeds.conf` in this project, or a list of them, joined; empty means the one in the source tree; not used together with `source` |
+| `hooks` | empty | a folder with [your own scripts](your-own-scripts.md) |
 | `image` | `*sysupgrade.bin` | which built file is the image, as a file name pattern; exactly one file must match |
 | `router` | empty | the name of the router it goes to; not needed when there is only one |
 

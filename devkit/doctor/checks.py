@@ -3,7 +3,8 @@
 import re
 from pathlib import Path
 
-from devkit.core import say
+from devkit.core import hooks, say
+from devkit.core.config import UserError
 from devkit.core.machine import Machine, build_dir, quote
 
 TIMEOUT = 25     # seconds, for each command on another machine
@@ -83,20 +84,28 @@ def profile(report, build, settings, profile):
 
 
 def _profile_files(report, settings, profile):
-    config = settings.root / profile.config
+    for name in (*profile.config, *profile.feeds):
+        if not (settings.root / name).is_file():
+            report.bad(f"there is no {name}, which the profile names")
+    try:
+        for moment in hooks.MOMENTS:
+            hooks.scripts(settings, profile, moment)
+    except UserError as e:
+        report.bad(str(e))
+    if report.failed:
+        return
     if not profile.config:
         if profile.repo:
             report.warn("no config is set, and a fresh clone has none; set config in the profile")
-    elif not config.is_file():
-        report.bad(f"there is no {profile.config}; put your .config or diffconfig there")
-    elif not re.search(r"^CONFIG_TARGET_\w+=y", config.read_text(errors="replace"), re.M):
-        report.bad(f"{profile.config} names no CONFIG_TARGET; make it with ./scripts/diffconfig.sh")
-    elif _needs_way_back(settings) and "CONFIG_PACKAGE_uboot-envtools=y" not in config.read_text(errors="replace"):
-        report.warn(f"{profile.config} does not name uboot-envtools; if the image has none, a router with rollback "
-                    "refuses it. Add CONFIG_PACKAGE_uboot-envtools=y")
+        return
 
-    if profile.feeds and not (settings.root / profile.feeds).is_file():
-        report.bad(f"there is no {profile.feeds}; fix feeds in the profile")
+    names = " + ".join(profile.config)
+    config = "\n".join((settings.root / name).read_text(errors="replace") for name in profile.config)
+    if not re.search(r"^CONFIG_TARGET_\w+=y", config, re.M):
+        report.bad(f"{names} names no CONFIG_TARGET; make it with ./scripts/diffconfig.sh")
+    elif _needs_way_back(settings) and "CONFIG_PACKAGE_uboot-envtools=y" not in config:
+        report.warn(f"{names} does not name uboot-envtools; if the image has none, a router with rollback "
+                    "refuses it. Add CONFIG_PACKAGE_uboot-envtools=y")
 
 
 def _needs_way_back(settings):

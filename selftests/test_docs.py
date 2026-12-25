@@ -95,7 +95,7 @@ class Docs(unittest.TestCase):
             expected = {}
             for f in fields(kind):
                 if f.name != "name":
-                    expected[f.name] = "required" if f.default is MISSING else f"`{f.default}`" if f.default != "" else "empty"
+                    expected[f.name] = "required" if f.default is MISSING else f"`{f.default}`" if f.default not in ("", ()) else "empty"
             self.assertEqual(described[section], expected, section)
 
     def test_every_toml_block_parses_and_uses_known_settings(self):

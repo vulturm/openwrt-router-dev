@@ -12,10 +12,8 @@ DEVICE = re.compile(r"^CONFIG_TARGET_(?:DEVICE_)?[a-z0-9-]+_[a-z0-9-]+_DEVICE_(.
 
 def models_of(settings, profile):
     """The models a profile builds for. Empty if it cannot be known from here."""
-    file = settings.root / profile.config
-    if not profile.config or not file.is_file():
-        return set()
-    return set(DEVICE.findall(file.read_text(errors="replace")))
+    files = [settings.root / name for name in profile.config]
+    return {model for file in files if file.is_file() for model in DEVICE.findall(file.read_text(errors="replace"))}
 
 
 def fits(settings, profile, router):
