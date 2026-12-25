@@ -11,13 +11,13 @@ have not run on a real router yet. Use a router you can recover by hand.
 You need Python 3.11 or newer, git, the packages OpenWrt needs to compile, and a router
 that already runs OpenWrt and accepts your SSH key.
 
-    ./dev init                 # writes dev.local.toml
-    nano dev.local.toml        # fill in the repo and the router
-    ./dev doctor               # says what is missing, changes nothing
-    ./dev backup               # once, before the first deploy: saves the router's whole flash here
-    ./dev up                   # builds, deploys and tests
+    ./dev init                        # writes config/local/settings.toml
+    nano config/local/settings.toml   # fill in the repo and the router
+    ./dev doctor                      # says what is missing, changes nothing
+    ./dev backup                      # once, before the first deploy: saves the router's whole flash here
+    ./dev up                          # builds, deploys and tests
 
-The smallest useful `dev.local.toml`:
+The smallest useful `config/local/settings.toml`:
 
 ```toml
 [routers.lab]
@@ -25,17 +25,20 @@ host = "root@192.0.2.10"
 
 [profiles.main]
 repo = "https://github.com/openwrt/openwrt"
-config = "configs/example.config"
+config = "config/example.config"
 ```
 
 The example config is for one router model, a Linksys MX4200v1. Its first
 lines say how to make one for yours. The first build is slow, often over an hour.
 
+Everything of yours goes in `config/local/`: that file, your `.config` files, your
+feeds. Git ignores the folder, so an update never touches it. Copy it to keep it.
+
 ## Commands
 
 | Command | What it does | Does it touch the router? |
 |---|---|---|
-| `./dev init` | writes `dev.local.toml` | no |
+| `./dev init` | writes `config/local/settings.toml` | no |
 | `./dev doctor` | checks the settings, the machines and the disk | reads |
 | `./dev backup` | saves every flash partition here, see [Full backup](docs/full-backup.md) | reads |
 | `./dev build` | fetches the source, compiles it, keeps the image | no |

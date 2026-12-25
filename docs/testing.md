@@ -12,7 +12,7 @@ The first run clones it into `workspace/tools/router-test`. After that it is
 yours: it is never updated for you. When there are newer commits, `./dev test`
 says so and prints the command that gets them.
 
-To use your own fork, put this in `dev.local.toml` before the first run (or
+To use your own fork, put this in `config/local/settings.toml` before the first run (or
 move the old directory away):
 
 ```toml
@@ -23,7 +23,7 @@ branch = "main"
 
 ## Its own settings
 
-The router's address comes from `dev.local.toml`. Everything else, such as
+The router's address comes from `config/local/settings.toml`. Everything else, such as
 thresholds or a phone that helps with a test, goes in
 `workspace/tools/router-test/devtest.local.toml`. That project's README and
 its `docs/` directory explain what you can write there.

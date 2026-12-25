@@ -1,8 +1,8 @@
 # Every setting
 
-Defaults are in `dev.toml`. Your own settings go in `dev.local.toml`, which wins
-and which git ignores. A setting you do not write keeps its default. A setting
-that is misspelled is an error, not a surprise later.
+Your settings go in `config/local/settings.toml`. A setting you do not write keeps
+its default, from `config/defaults.toml`. One that is misspelled is an error, not a
+surprise later.
 
 The word after the dot in `[routers.lab]` or `[profiles.main]` is a name you
 choose: letters, digits, dot, dash and underscore.
@@ -46,7 +46,7 @@ See [Several firmwares side by side](profiles.md).
 ## `[tools.NAME]`
 
 A helper project, cloned into `workspace/tools/NAME` the first time it is
-needed. `dev.toml` has one, `router-test`. See [Testing](testing.md).
+needed. `config/defaults.toml` has one, `router-test`. See [Testing](testing.md).
 
 | Setting | Default | Meaning |
 |---|---|---|

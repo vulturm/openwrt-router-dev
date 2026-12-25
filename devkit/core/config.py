@@ -1,4 +1,4 @@
-"""Settings: dev.toml, then dev.local.toml on top. Everything else gets a Settings object."""
+"""Settings: config/defaults.toml, then config/local/settings.toml on top. Everything else gets a Settings object."""
 
 import re
 import tomllib
@@ -76,7 +76,7 @@ class Settings:
 
 def _pick(items, name, kind):
     if not items:
-        raise UserError(f"no {kind} is configured; add one to dev.local.toml (./dev init writes an example)")
+        raise UserError(f"no {kind} is configured; add one to config/local/settings.toml (./dev init writes an example)")
     if name in items:
         return items[name]
     said = f"there is no {kind} named {name!r}" if name else f"say which {kind}"
@@ -121,12 +121,13 @@ def _named(kind, section, table):
 
 def load(root=ROOT):
     data = {}
-    for path in (root / "dev.toml", root / "dev.local.toml"):
+    for name in ("config/defaults.toml", "config/local/settings.toml"):
+        path = root / name
         if path.exists():
             try:
                 data = _merge(data, tomllib.loads(path.read_text()))
             except tomllib.TOMLDecodeError as e:
-                raise UserError(f"{path.name}: {e}") from e
+                raise UserError(f"{name}: {e}") from e
     unknown = sorted(set(data) - {"build", "routers", "profiles", "tools"})
     if unknown:
         raise UserError(f"unknown section: {', '.join(unknown)}")

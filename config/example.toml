@@ -1,4 +1,4 @@
-# Copied to dev.local.toml by ./dev init. Fill in the repo and the router, then: ./dev up
+# Copied to config/local/settings.toml by ./dev init. Fill in the repo and the router, then: ./dev up
 
 # Compile on another machine? Uncomment. The source is cloned there, the finished image comes back here.
 #[build]
@@ -11,5 +11,5 @@ host = "root@192.0.2.10"
 [profiles.main]                                  # one firmware you build; add as many as you like
 repo = "https://github.com/openwrt/openwrt"
 branch = "main"
-config = "configs/example.config"                # a .config or a diffconfig
+config = "config/example.config"                # a .config or a diffconfig
 router = "lab"

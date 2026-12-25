@@ -15,8 +15,9 @@ class Cli(unittest.TestCase):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name) / "project"
-        shutil.copytree(ROOT, self.root, ignore=shutil.ignore_patterns("workspace", "dev.local.toml", "__pycache__", ".git"))
-        self.local = self.root / "dev.local.toml"
+        shutil.copytree(ROOT, self.root, ignore=shutil.ignore_patterns("workspace", "local", "__pycache__", ".git"))
+        (self.root / "config/local").mkdir()
+        self.local = self.root / "config/local/settings.toml"
 
     def dev(self, *args):
         return subprocess.run([sys.executable, str(self.root / "dev"), *args], cwd="/", stdin=subprocess.DEVNULL,
@@ -57,7 +58,7 @@ class Cli(unittest.TestCase):
 
     def test_broken_config(self):
         self.local.write_text("[build")
-        self.assertError("dev.local.toml", "images")
+        self.assertError("config/local/settings.toml", "images")
 
     def test_test_without_a_router(self):
         self.local.write_text(TWO)
@@ -65,7 +66,7 @@ class Cli(unittest.TestCase):
 
     def test_init_twice(self):
         self.assertEqual(self.dev("init").returncode, 0)
-        self.assertEqual(self.local.read_text(), (self.root / "dev.example.toml").read_text())
+        self.assertEqual(self.local.read_text(), (self.root / "config/example.toml").read_text())
         self.local.write_text(TWO)
         done = self.dev("init")
         self.assertEqual(done.returncode, 0)

@@ -10,7 +10,7 @@ For changing this project. To use it, you do not need this page.
 
 | Folder | File | What it does |
 |---|---|---|
-| `core/` | `config.py` | reads `dev.toml` and `dev.local.toml`, checks them |
+| `core/` | `config.py` | reads `config/defaults.toml` and `config/local/settings.toml`, checks them |
 | | `machine.py` | runs a command here or over SSH, with the same calls |
 | | `lock.py` | one command at a time on a router |
 | | `say.py` | prints steps, warnings and questions |

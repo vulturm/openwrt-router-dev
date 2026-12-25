@@ -21,7 +21,7 @@ def parser():
     def router(c):
         c.add_argument("--router", default="", help="instead of the profile's router")
 
-    command("init", "write dev.local.toml for you to fill in")
+    command("init", "write config/local/settings.toml for you to fill in")
     command("doctor", "check the settings, the machines and the disk; change nothing")
     c = command("build", "fetch the source, compile it and keep the image")
     profile(c)

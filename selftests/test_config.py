@@ -19,10 +19,11 @@ class Config(unittest.TestCase):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name)
+        (self.root / "config/local").mkdir(parents=True)
 
     def load(self, local="", base=""):
-        (self.root / "dev.toml").write_text(base)
-        (self.root / "dev.local.toml").write_text(local)
+        (self.root / "config/defaults.toml").write_text(base)
+        (self.root / "config/local/settings.toml").write_text(local)
         return config.load(self.root)
 
     def test_local_wins_key_by_key(self):
@@ -30,7 +31,7 @@ class Config(unittest.TestCase):
         self.assertEqual((settings.build.host, settings.build.jobs), ("user@192.0.2.20", 3))
 
     def test_the_shipped_files_load(self):
-        settings = self.load((ROOT / "dev.example.toml").read_text(), (ROOT / "dev.toml").read_text())
+        settings = self.load((ROOT / "config/example.toml").read_text(), (ROOT / "config/defaults.toml").read_text())
         self.assertEqual(settings.profile().router, "lab")
         self.assertIn("router-test", settings.tools)
         self.assertTrue((ROOT / settings.profile().config).is_file())
@@ -52,7 +53,7 @@ class Config(unittest.TestCase):
 
     def test_mistakes_say_where_they_are(self):
         for text, said in {
-            "[build": "dev.local.toml",
+            "[build": "config/local/settings.toml",
             "[other]": "unknown section: other",
             "[build]\ncores = 2": r"\[build\] has an unknown setting: cores",
             '[build]\njobs = "2"': "jobs must be a number",

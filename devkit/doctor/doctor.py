@@ -11,13 +11,14 @@ from devkit.core.machine import Machine
 
 
 def init(root):
-    target = root / "dev.local.toml"
+    target = root / "config/local/settings.toml"
     if target.exists():
-        say.step("dev.local.toml is already there; nothing changed")
+        say.step("config/local/settings.toml is already there; nothing changed")
         return 0
-    shutil.copyfile(root / "dev.example.toml", target)
-    say.step("wrote dev.local.toml. Next:")
-    print("  1. fill in the repo and the router in dev.local.toml")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(root / "config/example.toml", target)
+    say.step("wrote config/local/settings.toml. Next:")
+    print("  1. fill in the repo and the router in config/local/settings.toml")
     print("  2. ./dev doctor   checks everything, changes nothing")
     print("  3. ./dev up       builds, deploys and tests")
     return 0
@@ -66,7 +67,7 @@ def _one(title, check, *args):
 def _what_is_not_configured(settings):
     report = Report("settings")
     if not settings.profiles:
-        report.bad("there is no profile; add one to dev.local.toml (./dev init writes an example)")
+        report.bad("there is no profile; add one to config/local/settings.toml (./dev init writes an example)")
     if not settings.routers:
-        report.warn("there is no router; ./dev build works, but deploy and test need one in dev.local.toml")
+        report.warn("there is no router; ./dev build works, but deploy and test need one in config/local/settings.toml")
     return report

@@ -1,6 +1,6 @@
 # Defaults, the same for everyone. Do not write addresses here: this file is in git.
 # Your routers, your firmwares ([routers.NAME], [profiles.NAME]) and anything you want
-# different from below go in dev.local.toml, which wins and which git ignores.
+# different from below go in config/local/settings.toml, which wins and which git ignores.
 # ./dev init writes one to fill in. Every setting: docs/settings.md
 
 [build]

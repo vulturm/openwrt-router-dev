@@ -7,12 +7,12 @@ list of images, so they do not disturb each other.
 [profiles.main]
 repo = "https://github.com/openwrt/openwrt"
 branch = "main"
-config = "configs/my-router.config"
+config = "config/local/my-router.config"
 
 [profiles.fork]
 repo = "https://git.example.org/me/openwrt"
 branch = "wifi-fixes"
-config = "configs/my-router.config"
+config = "config/local/my-router.config"
 ```
 
 With more than one profile, name the one you mean:
@@ -28,18 +28,18 @@ packages, then:
 
     ./scripts/diffconfig.sh > my-router.config
 
-Put that file in `configs/` and name it in the profile. If OpenWrt drops one of
+Put that file in `config/local/` and name it in the profile. If OpenWrt drops one of
 its lines during the build, you get a warning with that line.
 
 ## Your own feeds
 
-Put a `feeds.conf` in this project and name it in the profile:
+Put a `feeds.conf` in `config/local/` and name it in the profile:
 
 ```toml
 [profiles.fork]
 repo = "https://git.example.org/me/openwrt"
-config = "configs/my-router.config"
-feeds = "configs/fork.feeds.conf"
+config = "config/local/my-router.config"
+feeds = "config/local/fork.feeds.conf"
 ```
 
 It replaces the feeds of the source tree, so start from a copy of its
@@ -77,7 +77,7 @@ pick one in the profile:
 ```toml
 [profiles.x86]
 repo = "https://github.com/openwrt/openwrt"
-config = "configs/x86.config"
+config = "config/local/x86.config"
 image = "*-generic-ext4-combined.img.gz"
 ```
 

@@ -1,5 +1,4 @@
 workspace/
-dev.local.toml
+config/local/
 __pycache__/
 .venv/
-local/

@@ -126,7 +126,7 @@ def _source(report, build, profile):
 
 def router(report, router):
     if not router.host:
-        report.bad("host is empty; write it as root@address in dev.local.toml")
+        report.bad("host is empty; write it as root@address in config/local/settings.toml")
         return
     done = Machine(router.host).run((SCRIPTS / "router.sh").read_text(), check=False, timeout=TIMEOUT)
     if done.returncode == 255:     # ssh itself failed
@@ -134,7 +134,7 @@ def router(report, router):
         return
     facts = _facts(done.stdout)
     if not facts.get("openwrt"):
-        report.bad(f"{router.host} is not OpenWrt; check the host in dev.local.toml")
+        report.bad(f"{router.host} is not OpenWrt; check the host in config/local/settings.toml")
         return
     report.ok(f"{facts.get('board') or 'unknown board'}, {facts['openwrt']}")
     if router.rollback == "linksys-dual-boot":
@@ -158,7 +158,7 @@ def ssh_advice(host, stderr, add_key):
     if "Permission denied" in stderr or "Too many authentication failures" in stderr:
         return f"it answers but refuses your SSH key; {add_key}, then try: ssh {host}"
     if "Could not resolve" in stderr:
-        return f"its name is not known; check the host in dev.local.toml, then try: ssh {host}"
+        return f"its name is not known; check the host in config/local/settings.toml, then try: ssh {host}"
     return f"no answer from {host}; check that it is on and the address is right, then try: ssh {host}"
 
 

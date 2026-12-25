@@ -61,12 +61,13 @@ class Case(unittest.TestCase):
 
 class Init(Case):
     def test_writes_once(self):
-        (self.root / "dev.example.toml").write_text("example")
+        (self.root / "config").mkdir()
+        (self.root / "config/example.toml").write_text("example")
         for _ in range(2):
             with contextlib.redirect_stdout(io.StringIO()) as out:
                 self.assertEqual(doctor.init(self.root), 0)
             self.assertLessEqual(len(out.getvalue().splitlines()), 4)
-            local = self.root / "dev.local.toml"
+            local = self.root / "config/local/settings.toml"
             self.assertIn(local.read_text(), ("example", "mine"))
             local.write_text("mine")
         self.assertEqual(local.read_text(), "mine")
@@ -158,7 +159,7 @@ class Profiles(Case):
 
     def test_example_config_names_a_target(self):
         settings = self.settings(root=ROOT)
-        profile = Profile("main", repo="https://example.org/a", config="configs/example.config")
+        profile = Profile("main", repo="https://example.org/a", config="config/example.config")
         self.assertFalse(report_of(checks.profile, Fake(answer("abc\trefs/heads/main\n")), settings, profile).failed)
 
 

@@ -42,7 +42,7 @@ def check_suite(settings, suite):
 def ensure(settings, name):
     """The directory of a tool, cloned if it is missing. One that is there is yours: it is never updated here."""
     if name not in settings.tools:
-        raise UserError(f"no tool named {name} is configured; add [tools.{name}] to dev.local.toml")
+        raise UserError(f"no tool named {name} is configured; add [tools.{name}] to config/local/settings.toml")
     tool = settings.tools[name]
     path = settings.workspace / "tools" / name
     if not path.exists():
