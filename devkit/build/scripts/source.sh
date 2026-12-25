@@ -5,7 +5,8 @@
 enter_tree() {
 	cd "$1" || fail "cannot enter $1"
 	# Without this, git would take a tree that has no .git for a part of a repository above it.
-	export GIT_CEILING_DIRECTORIES="$(dirname "$(pwd -P)")"
+	GIT_CEILING_DIRECTORIES=$(dirname "$(pwd -P)")
+	export GIT_CEILING_DIRECTORIES
 }
 
 is_git() { [ -e .git ]; }
