@@ -2,3 +2,4 @@ workspace/
 dev.local.toml
 __pycache__/
 .venv/
+local/
