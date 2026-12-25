@@ -1,0 +1,61 @@
+#!/usr/bin/env python3
+"""TP-Link HS100, HS110 and similar plugs, over the local network: tplink-hs100 ADDRESS on|off|status
+
+They speak JSON on port 9999, with a simple XOR. Newer ones that ask for a password are not supported."""
+
+import json
+import socket
+import sys
+
+PORT = 9999
+FIRST_KEY = 171
+SECONDS = 5
+
+
+def encrypt(data):
+    out, key = bytearray(), FIRST_KEY
+    for byte in data:
+        key = byte ^ key
+        out.append(key)
+    return bytes(out)
+
+
+def decrypt(data):
+    out, key = bytearray(), FIRST_KEY
+    for byte in data:
+        out.append(byte ^ key)
+        key = byte
+    return bytes(out)
+
+
+def ask(address, command, arguments):
+    question = encrypt(json.dumps({"system": {command: arguments}}).encode())
+    with socket.create_connection((address, PORT), SECONDS) as plug, plug.makefile("rb") as answers:
+        plug.sendall(len(question).to_bytes(4, "big") + question)
+        length = int.from_bytes(answers.read(4), "big")
+        answer = json.loads(decrypt(answers.read(length)))["system"][command]
+    if answer["err_code"] != 0:
+        raise ValueError(f"the plug refused {command}: {answer}")
+    return answer
+
+
+def is_on(address):
+    return ask(address, "get_sysinfo", {})["relay_state"] == 1
+
+
+def main(address, action):
+    if action != "status":
+        ask(address, "set_relay_state", {"state": int(action == "on")})
+    now = "on" if is_on(address) else "off"
+    print(now)
+    if action not in ("status", now):
+        sys.exit(f"the plug is still {now}")
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 3 or sys.argv[2] not in ("on", "off", "status"):
+        sys.exit("usage: tplink-hs100 ADDRESS on|off|status")
+    try:
+        main(*sys.argv[1:])
+    except (OSError, ValueError, KeyError) as e:
+        sys.exit(f"no usable answer from the plug at {sys.argv[1]}: {e}")

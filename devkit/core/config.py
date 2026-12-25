@@ -28,6 +28,7 @@ class Router:
     host: str
     rollback: str = "none"     # what brings the old firmware back when the new one has no network
     check: str = ""            # an address the router must reach after a deploy; empty = its default gateway
+    power: str = ""            # your command for its smart plug; on, off or status is added, see power.py
     model: str = ""            # as OpenWrt's .config names it, like linksys_mx4200v1
 
 

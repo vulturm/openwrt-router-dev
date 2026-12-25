@@ -7,6 +7,7 @@ For changing this project. To use it, you do not need this page.
 `dev` reads the command line and calls one function per command.
 
 `devkit/` has one folder per subject. Each may use `core/`, and `workflow/` uses all of them.
+`doctor/` also asks `router/power.py` about the plug.
 
 | Folder | File | What it does |
 |---|---|---|
@@ -31,6 +32,7 @@ For changing this project. To use it, you do not need this page.
 | | `snapshot.py` | saves the running system, and restores it through `deploy.py` |
 | | `layout.py` | where a router keeps the firmware it runs |
 | | `firmware.py` | the formats inside an image |
+| | `power.py` | switches a smart plug, and refuses when that could cut a write |
 | | `collect.py` | copies a router's logs |
 | `workflow/` | `tools.py` | clones and runs openwrt-router-test |
 | | `series.py` | `each`: compiles every commit of a range |
@@ -52,6 +54,7 @@ Everything the tool makes is in `workspace/`, which git ignores:
       tools/router-test/      openwrt-router-test
       bisect/PROFILE/         progress of a search
       locks/                  one deploy at a time per router
+      power-blocked/          routers whose power must stay on
 
 The machine that compiles has these. They are in `workspace/` too, or under
 `dir` on a build host:

@@ -6,6 +6,7 @@ from pathlib import Path
 from devkit.core import hooks, say
 from devkit.core.config import UserError
 from devkit.core.machine import Machine, build_dir, quote
+from devkit.router import power
 
 TIMEOUT = 25     # seconds, for each command on another machine
 SCRIPTS = Path(__file__).parent / "scripts"
@@ -155,6 +156,16 @@ def _dual_boot(report, boot_part):
         report.ok(f"boots from partition {boot_part}; the other one is the way back")
     else:
         report.bad('fw_printenv boot_part does not work; install uboot-envtools, or set rollback = "none"')
+
+
+def power_command(report, settings, router):
+    try:
+        report.ok(f"the plug answers: {power.switch(settings, router, 'status')}")
+    except UserError as e:
+        report.bad(str(e))
+    reason = power.why_blocked(settings, router)
+    if reason:
+        report.warn(f"switching it off is refused: {reason}")
 
 
 def ssh_advice(host, stderr, add_key):

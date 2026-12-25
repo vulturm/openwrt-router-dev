@@ -72,6 +72,12 @@ def parser():
     c.add_argument("--allow-missing-firmware", action="store_true",
                    help="write it even if firmware files of the router are not in the image")
     c.add_argument("--yes", action="store_true", help="do not ask before the write")
+    c = command("power", "switch the smart plug of a router; refused while its flash may be written")
+    c.add_argument("action", choices=("status", "on", "off", "cycle", "block", "unblock"),
+                   help="cycle is off, then on; block refuses off and cycle until unblock")
+    c.add_argument("router", nargs="?", default="", help="which router; not needed when there is only one")
+    c.add_argument("--even-if-up", action="store_true", help="also a router that still answers, if it is not writing its flash")
+    c.add_argument("--yes", action="store_true", help="do not ask")
     c = command("collect", "copy the logs of a router here, also those of a crash")
     c.add_argument("router", nargs="?", default="", help="which router; not needed when there is only one")
     c.add_argument("--other-partition", action="store_true",
@@ -118,6 +124,9 @@ def main(argv=None):
                 return snapshot.show(settings, router)
             return snapshot.restore(settings, router, args.snapshot, yes=args.yes, check_only=args.check,
                                     allow_missing_firmware=args.allow_missing_firmware)
+        if args.command == "power":
+            from devkit.router import power
+            return power.run(settings, settings.router(args.router), args.action, yes=args.yes, even_if_up=args.even_if_up)
         if args.command == "collect":
             from devkit.router import collect
             return collect.collect(settings, settings.router(args.router), args.other_partition)

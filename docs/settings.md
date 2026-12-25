@@ -27,6 +27,7 @@ A router you deploy to. See [Before the write, and the way back](deploy-safety.m
 | `host` | required | its SSH address, such as `root@192.0.2.10` |
 | `model` | empty | its model as OpenWrt's `.config` writes it, such as `linksys_mx4200v1`; with it, a profile built for another model is refused before the build |
 | `rollback` | `none` | what brings the old firmware back when the new one has no network: `none` or `linksys-dual-boot` |
+| `power` | empty | your command for its smart plug, see [Power](power.md) |
 | `check` | empty | an address the router must reach after a deploy; empty means its default gateway |
 
 ## `[profiles.NAME]`

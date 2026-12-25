@@ -15,7 +15,7 @@ import time
 import zlib
 
 from devkit.core import hooks, say
-from devkit.router import backup, preflight, restart, rollback
+from devkit.router import backup, power, preflight, restart, rollback
 from devkit.core.config import UserError
 from devkit.router.facts import describe, running            # callers use deploy.running
 from devkit.core.lock import only_one
@@ -64,8 +64,9 @@ def deploy(settings, router, image, yes=False, check_only=False, allow_missing_f
                 _compare_checksum(machine, OTHER_SETTINGS_THERE, other_settings)
             if plan:
                 rollback.arm(machine, plan)
+            power.block(settings, router, power.BY_DEPLOY)
             sysupgrade_may_run = True     # and then it needs the files that _clean_up() removes
-            _start_sysupgrade(machine, bool(other_settings))
+            _start_sysupgrade(settings, router, machine, bool(other_settings))
         finally:
             if not sysupgrade_may_run:
                 _clean_up(machine)
@@ -75,7 +76,12 @@ def deploy(settings, router, image, yes=False, check_only=False, allow_missing_f
         except restart.NeverRestarted:
             preflight.nothing_else_at_work(machine, router, before)     # it may hang, and still write later
             _clean_up(machine)
+            power.unblock(settings, router, power.BY_DEPLOY)
             raise
+        except UserError:       # restart.py waited for longer than any write takes
+            power.unblock(settings, router, power.BY_DEPLOY)
+            raise
+        power.unblock(settings, router, power.BY_DEPLOY)
         _run_your_scripts(settings, hooks.AFTER_DEPLOY, router, image)
 
 
@@ -210,13 +216,14 @@ def _ask(router, image, plan, yes):
         raise UserError("stopped, nothing was written; answer y, or use --yes when there is no terminal")
 
 
-def _start_sysupgrade(machine, has_other_settings):
+def _start_sysupgrade(settings, router, machine, has_other_settings):
     # Detached, because sysupgrade ends every SSH session and would end together with its own.
     done = machine.run(f"start-stop-daemon -S -b -x /sbin/sysupgrade -- {_sysupgrade_arguments(has_other_settings)}", check=False)
     if done.returncode == 255:      # from ssh itself, so sysupgrade may well be running
         say.warn("the connection dropped while sysupgrade was starting; waiting to see what happens")
     elif done.returncode != 0:
         _clean_up(machine)
+        power.unblock(settings, router, power.BY_DEPLOY)
         raise UserError(f"sysupgrade did not start, nothing was written: {done.stderr.strip()}")
     say.step("writing; do not unplug the router. It is back in 5 to 10 minutes. Ctrl-C stops only the waiting")
 

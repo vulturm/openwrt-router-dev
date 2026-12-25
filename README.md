@@ -37,10 +37,11 @@ feeds = "config/mx4200v1/feeds.conf"
 This one is for a Linksys MX4200v1. For another router, set your own `repo` and make
 your own `.config`: the first lines of `config/mx4200v1/base.config` say how. The first build is slow, often over an hour.
 
-`config/` has a folder for each router model:
+`config/` has a folder for each router model, and one for smart plugs:
 
     config/
       mx4200v1/          base.config, hk212.config, feeds.conf, hooks/
+      power/             commands for smart plugs
       local/             yours, not in git
         settings.toml    your routers and firmwares
         MODEL/           your .config files, feeds and scripts for that model
@@ -70,6 +71,7 @@ For later, when something broke or the disk fills up:
 | `./dev bisect` | finds the commit that broke something | **writes the firmware many times**, asks once |
 | `./dev compare` | shows what differs between two images | no |
 | `./dev collect` | copies the router's logs here | only reads |
+| `./dev power` | switches the router's [smart plug](docs/power.md) | **cuts its power**, after asking |
 | `./dev patches` | checks that every patch applies exactly | no |
 | `./dev prune` | deletes old images, after asking | no |
 
@@ -88,6 +90,7 @@ back by hand, so read [how](docs/deploy-safety.md) before the first deploy.
 - [Full backup](docs/full-backup.md): what `./dev backup` saves and what you can do with it
 - [Snapshot and restore](docs/snapshot.md): save a system that works and go back to it
 - [Before the write, and the way back](docs/deploy-safety.md): the checks, the settings backup, the rollback
+- [Power](docs/power.md): restart a router that hangs, with a smart plug
 - [Testing](docs/testing.md): other suites, its own settings
 - [Finding the commit that broke it](docs/finding-a-bug.md): a worked example
 - [Patches and fuzz](docs/patches.md): when a patch applies, but not where you think

@@ -32,7 +32,8 @@ def doctor(settings):
 
     answers, *router_reports = _at_the_same_time(
         [("build machine", checks.build_machine_answers, build)]
-        + [(f"router {r.name}", checks.router, r) for r in routers])
+        + [(f"router {r.name}", checks.router, r) for r in routers]
+        + [(f"power of {r.name}", checks.power_command, settings, r) for r in routers if r.power])
 
     if answers.failed:
         build_reports = []
