@@ -20,13 +20,17 @@ To run every check without writing the firmware:
    `uboot-envtools`, and the router must reach the test address now.
 6. You see what runs now and what will be written, and a warning if there is
    no full backup.
-7. The router must have enough free memory for the image.
-8. The router's settings are saved on this machine.
-9. The image is copied to the router's memory and its checksum compared.
-10. The router checks the image (`sysupgrade -T`), and the image must name this
+7. Every firmware file the router has now, for its radios for example, must be in
+   the image. Without one, WiFi may not start. This looks into the image itself,
+   because a package can be dropped from a build without an error.
+   `--allow-missing-firmware` skips it.
+8. The router must have enough free memory for the image.
+9. The router's settings are saved on this machine.
+10. The image is copied to the router's memory and its checksum compared.
+11. The router checks the image (`sysupgrade -T`), and the image must name this
     router's model.
-11. You are asked. `--yes` skips the question; `--check` stops before it.
-12. After your answer, the router must not have restarted meanwhile, and the
+12. You are asked. `--yes` skips the question; `--check` stops before it.
+13. After your answer, the router must not have restarted meanwhile, and the
     checksum is compared once more.
 
 If any step fails, the firmware is untouched and the copied files are removed.

@@ -1,10 +1,15 @@
 """Checks before the write. Each one stops the deploy with a UserError; none changes the router."""
 
 import json
+from pathlib import PurePath
 
+from devkit.build.images import FIRMWARE_LIST
+from devkit.core import say
 from devkit.router import facts as router_facts
 from devkit.core.config import UserError
 
+# /rom is the system as it was installed; /lib may also have files that were made on the router.
+LIST_FIRMWARE = "{ cd /rom/lib/firmware || cd /lib/firmware; } 2>/dev/null && find . ! -type d || true"
 MB = 1024 * 1024
 SPARE_MB = 8                    # sysupgrade needs some memory next to the image
 START_SECONDS = 300             # by then a router has started everything, the guard included
@@ -54,3 +59,25 @@ def same_router_as_before(machine, router, before):
         if now[fact] != before[fact]:
             raise UserError(f"{router.name} restarted or changed since the checks; nothing was written, start again")
     nothing_else_at_work(machine, router, now)
+
+
+def no_firmware_is_lost(machine, router, image, allow_missing):
+    """Without its firmware a radio or a switch does not start, and the router may be out of reach."""
+    file = image.dir / FIRMWARE_LIST
+    if not file.exists():
+        say.warn("it is not known which firmware files this image has, so check yourself that WiFi will work")
+        return
+    lost = sorted(_firmware_names(machine.out(LIST_FIRMWARE)) - _firmware_names(file.read_text()))
+    if not lost:
+        return
+    text = f"{router.name} has firmware that is not in the image: {', '.join(lost)}"
+    if not allow_missing:
+        raise UserError(f"{text}. WiFi or other hardware may not start. Correct the config and build again; "
+                        "if it is meant to be so, add --allow-missing-firmware")
+    say.warn(text)
+
+
+def _firmware_names(listing):
+    """Without the endings: q6_fw.b00, q6_fw.b01 and so on are one firmware, cut up differently in each version."""
+    files = [line for line in listing.splitlines() if line != "." and not line.endswith(".txt")]
+    return {str(PurePath(file).with_suffix("")) for file in files}

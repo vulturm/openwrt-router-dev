@@ -36,6 +36,8 @@ def parser():
     c.add_argument("--image", default="", help="an image name from ./dev images; default: the newest")
     c.add_argument("--yes", action="store_true", help="do not ask")
     c.add_argument("--check", action="store_true", help="run every check before the write, then stop")
+    c.add_argument("--allow-missing-firmware", action="store_true",
+                   help="write it even if firmware files of the router are not in the image")
     c = command("test", "run openwrt-router-test against the router")
     profile(c)
     router(c)
@@ -67,6 +69,8 @@ def parser():
     c.add_argument("--router", default="", help="which router; not needed when there is only one")
     c.add_argument("--list", action="store_true", help="show the snapshots of the router and stop")
     c.add_argument("--check", action="store_true", help="do every check but do not write")
+    c.add_argument("--allow-missing-firmware", action="store_true",
+                   help="write it even if firmware files of the router are not in the image")
     c.add_argument("--yes", action="store_true", help="do not ask before the write")
     c = command("collect", "copy the logs of a router here, also those of a crash")
     c.add_argument("router", nargs="?", default="", help="which router; not needed when there is only one")
@@ -80,6 +84,8 @@ def parser():
     profile(c)
     router(c)
     c.add_argument("--yes", action="store_true", help="do not ask before the write")
+    c.add_argument("--allow-missing-firmware", action="store_true",
+                   help="write it even if firmware files of the router are not in the image")
     return p
 
 
@@ -110,7 +116,8 @@ def main(argv=None):
             router = settings.router(args.router)
             if args.list or not args.snapshot:
                 return snapshot.show(settings, router)
-            return snapshot.restore(settings, router, args.snapshot, yes=args.yes, check_only=args.check)
+            return snapshot.restore(settings, router, args.snapshot, yes=args.yes, check_only=args.check,
+                                    allow_missing_firmware=args.allow_missing_firmware)
         if args.command == "collect":
             from devkit.router import collect
             return collect.collect(settings, settings.router(args.router), args.other_partition)
@@ -145,7 +152,8 @@ def main(argv=None):
             from devkit.router import deploy
             if args.command == "deploy":
                 image = images.find(settings, profile, args.image)
-            deploy.deploy(settings, router, image, yes=args.yes, check_only=getattr(args, "check", False))
+            deploy.deploy(settings, router, image, yes=args.yes, check_only=getattr(args, "check", False),
+                          allow_missing_firmware=args.allow_missing_firmware)
             if args.command == "deploy":
                 return 0
         from devkit.workflow import tools

@@ -104,6 +104,21 @@ class NormalBuild(BuildCase):
         self.assertTrue((self.tree / "dl").samefile(self.root / "workspace/dl"))
         self.assertEqual(list((self.root / "workspace/run").iterdir()), [])
 
+    def test_firmware_files_are_read_from_the_image(self):
+        self.commit("""rm -rf x; mkdir -p x/sysupgrade-a staging_dir/host/bin; echo squashfs > x/sysupgrade-a/root
+echo '[ "$1" = -l ] && grep -q squashfs "$2" && printf "squashfs-root/etc\\nsquashfs-root/lib/firmware/q6.bin\\n"' \\
+  > staging_dir/host/bin/unsquashfs4
+chmod +x staging_dir/host/bin/unsquashfs4""")
+        makefile = (self.repo / "Makefile").read_text().replace("cp code $@", "tar -cf $@ -C x sysupgrade-a")
+        (self.repo / "Makefile").write_text(makefile)
+        (self.repo / ".gitignore").write_text(IGNORED + "/x\n/staging_dir\n")
+        git(self.repo, "commit", "-qam", "a real image")
+        image = self.build()
+        self.assertEqual((image.dir / "firmware-files.txt").read_text(), ".\n./q6.bin\n")
+
+    def test_another_kind_of_image_has_no_list_of_firmware(self):
+        self.assertFalse((self.build().dir / "firmware-files.txt").exists())
+
     def test_unchanged_rebuild_keeps_the_same_image_and_feeds(self):
         first, second = self.build(), self.build()
         self.assertEqual(first.sha256, second.sha256)

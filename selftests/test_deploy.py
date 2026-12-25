@@ -38,6 +38,7 @@ class DeployCase(FakeRouterCase):
         self.image = Image("n1", "main", "new.bin", hashlib.sha256(FIRMWARE).hexdigest(), "abc123", "a change",
                            "2026-01-31 12:00", self.temp)
         self.image.path.write_bytes(FIRMWARE)
+        self.image_has_firmware()
         self.replace(backup, "newest", lambda settings, router: self.temp)
         self.output = io.StringIO()
         self.now = 0
@@ -58,6 +59,10 @@ class DeployCase(FakeRouterCase):
 
     def save_as_settings(self, data):
         (self.router.root / "settings.tar.gz").write_bytes(data)
+
+    def image_has_firmware(self, *names):
+        lines = [".", *(f"./{name}" for name in names)]
+        (self.temp / "firmware-files.txt").write_text("\n".join(lines) + "\n")
 
     # Events
 
@@ -81,9 +86,9 @@ class DeployCase(FakeRouterCase):
 
     # Actions and checks
 
-    def deploy(self, router=DUAL_BOOT, yes=True, check_only=False):
+    def deploy(self, router=DUAL_BOOT, yes=True, **options):
         with contextlib.redirect_stdout(self.output):
-            deploy.deploy(self.settings, router, self.image, yes=yes, check_only=check_only)
+            deploy.deploy(self.settings, router, self.image, yes=yes, **options)
 
     def fails(self, pattern, error=UserError, **kwargs):
         with self.assertRaisesRegex(UserError, pattern) as caught:
@@ -119,6 +124,29 @@ class BeforeTheWrite(DeployCase):
             self.fails("nothing was written", yes=False, router=ONE_PARTITION)
         self.assertIn("NO automatic return", asked.call_args[0][0])
         self.assertIn("physical access", self.output.getvalue())
+
+    def test_firmware_that_the_image_lacks(self):
+        self.router.put_firmware("IPQ8074/q6_fw.b00", "IPQ8074/q6_fw.mdt", "IPQ8074/Notice.txt", "board-2.bin")
+        self.image_has_firmware("board-2.bin")
+        self.fails("has firmware that is not in the image: IPQ8074/q6_fw. .*--allow-missing-firmware")
+        self.assert_nothing_left()
+        self.deploy(check_only=True, allow_missing_firmware=True)
+        self.assertIn("WARN  lab has firmware that is not in the image", self.output.getvalue())
+
+    def test_the_same_firmware_in_other_pieces(self):
+        self.router.put_firmware("q6_fw.b00", "q6_fw.b08")
+        self.image_has_firmware("q6_fw.b00", "q6_fw.b01")
+        self.deploy(check_only=True)
+        self.assertNotIn("firmware that is not", self.output.getvalue())
+
+    def test_image_with_no_firmware_at_all(self):
+        self.router.put_firmware("q6_fw.b00")
+        self.fails("not in the image: q6_fw")
+
+    def test_image_without_a_list_of_firmware(self):
+        (self.temp / "firmware-files.txt").unlink()
+        self.deploy(check_only=True)
+        self.assertIn("not known which firmware", self.output.getvalue())
 
     def test_copy_damaged_on_the_way(self):
         self.router.damages_files = True

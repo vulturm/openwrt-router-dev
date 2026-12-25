@@ -8,6 +8,8 @@ from pathlib import Path
 
 from devkit.core.config import NAME, UserError
 
+FIRMWARE_LIST = "firmware-files.txt"
+
 
 @dataclass(frozen=True)
 class Image:
@@ -29,8 +31,9 @@ def folder(settings, profile):
     return settings.workspace / "images" / profile.name
 
 
-def save(settings, profile, name, file, data, dotconfig, commit, subject, built, manifest=b""):
-    """Keep a built image. Never writes over another one. `manifest` is OpenWrt's list of packages."""
+def save(settings, profile, name, file, data, dotconfig, commit, subject, built, manifest=b"", firmware=b""):
+    """Keep a built image. Never writes over another one. `manifest` is OpenWrt's list of packages,
+    `firmware` the files in /lib/firmware."""
     if not NAME.match(name):
         raise UserError(f"{name!r} cannot be an image name: use letters, digits, dot, dash and underscore")
     where = folder(settings, profile) / name
@@ -43,6 +46,8 @@ def save(settings, profile, name, file, data, dotconfig, commit, subject, built,
     (partial / ".config").write_bytes(dotconfig)
     if manifest:
         (partial / "packages.manifest").write_bytes(manifest)
+    if firmware:
+        (partial / FIRMWARE_LIST).write_bytes(firmware)
     facts = {k: v for k, v in asdict(image).items() if k != "dir"}
     (partial / "image.json").write_text(json.dumps(facts, indent=2) + "\n")
     partial.rename(where)

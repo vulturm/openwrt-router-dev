@@ -200,6 +200,7 @@ hand_over_image() {
 	cp "$images" "$DEV_RUN/image" || fail "cannot copy the image to $DEV_RUN"
 	cp .config "$DEV_RUN/dotconfig" || fail "cannot copy .config to $DEV_RUN"
 	copy_manifest
+	list_firmware
 	sum=$(sha256sum <"$images") || fail "cannot read $images"
 	tell image "${sum%% *} $(basename "$images")"
 }
@@ -225,6 +226,20 @@ copy_manifest() {
 	'' | *' '*) : >"$DEV_RUN/manifest" ;;
 	*) cp "$found" "$DEV_RUN/manifest" ;;
 	esac
+}
+
+# What the image itself has in /lib/firmware, for the check before a deploy. The .config and the
+# manifest cannot tell: a package can be dropped, or be in the image of one device only.
+# The file stays empty for an image that is not a sysupgrade tar with a squashfs.
+list_firmware() {
+	: >"$DEV_RUN/firmware"
+	root=$(tar -tf "$images" 2>/dev/null | grep '/root$') || return 0
+	tar -xOf "$images" "$root" >"$DEV_RUN/root" || fail "cannot read the root filesystem in $images"
+	if files=$(staging_dir/host/bin/unsquashfs4 -l "$DEV_RUN/root" 2>/dev/null); then
+		echo . >"$DEV_RUN/firmware"
+		echo "$files" | sed -n 's|^squashfs-root/lib/firmware/|./|p' >>"$DEV_RUN/firmware"
+	fi
+	rm "$DEV_RUN/root"
 }
 
 main

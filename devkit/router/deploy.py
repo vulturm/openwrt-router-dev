@@ -27,7 +27,7 @@ SETTINGS_THERE = "/tmp/openwrt-router-dev-settings.tar.gz"
 OTHER_SETTINGS_THERE = "/tmp/openwrt-router-dev-other-settings.tar.gz"
 
 
-def deploy(settings, router, image, yes=False, check_only=False, settings_to_use=None):
+def deploy(settings, router, image, yes=False, check_only=False, allow_missing_firmware=False, settings_to_use=None):
     """The new image gets the settings of the running system. For others, `settings_to_use` is a
     function: it takes files to add, {path: (content, mode)}, and returns the archive to unpack."""
     machine = connect(router)
@@ -39,6 +39,7 @@ def deploy(settings, router, image, yes=False, check_only=False, settings_to_use
         check = plan.check if plan else _address_to_check(machine, router)
         _show_what_changes(router, image, before, plan)
         _warn_without_full_backup(settings, router)
+        preflight.no_firmware_is_lost(machine, router, image, allow_missing_firmware)
         _remove(machine, IMAGE_THERE)       # left by a deploy that lost its connection
         other_settings = _other_settings(settings_to_use, plan)
         preflight.enough_memory(machine, router, len(data) + 2 * len(other_settings))     # sysupgrade copies them

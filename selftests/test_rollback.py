@@ -89,6 +89,12 @@ class FakeRouter(Machine):
     def put(self, path, text=""):
         (self.root / path).write_text(text)
 
+    def put_firmware(self, *names):
+        for name in names:
+            file = self.root / "rom/lib/firmware" / name
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.touch()
+
     def get(self, path):
         return (self.root / path).read_text()
 
@@ -103,7 +109,7 @@ class FakeRouter(Machine):
         return [line for line in self.get("log").splitlines() if line.startswith(command)]
 
     def argv(self, script):
-        moved = re.sub(r"(?<![\w./}])/(etc|tmp|root|lib|proc|sys|overlay|dev(?!/null))\b", rf"{self.root}/\1", script)
+        moved = re.sub(r"(?<![\w./}])/(etc|tmp|root|rom|lib|proc|sys|overlay|dev(?!/null))\b", rf"{self.root}/\1", script)
         return ["env", f"ROOT={self.root}", f"PATH={self.root}/bin:{os.environ['PATH']}", "sh", "-c", moved]
 
     def out(self, script, **kwargs):

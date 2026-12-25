@@ -35,7 +35,8 @@ class SnapshotCase(DeployCase):
         os.symlink("../init.d/mine", root / "overlay/upper/etc/rc.d/S99mine")
         # Only root can make the character devices that mark deleted files, so find says them here.
         self.router.put("marks", "./etc/uci-defaults/10_first\n./etc/rc.d/S50off\n")
-        self.command("find", 'cat "$ROOT/marks"')
+        self.command("find", """case "$*" in *"-type c") cat "$ROOT/marks";; *) exec /usr/bin/find "$@";; esac""")
+        self.router.put_firmware("wifi/q6.bin")
         self.command("uci", "exit 1")
         self.command("apk", "echo 'uboot-envtools 1'")
         self.replace(snapshot, "connect", lambda router: self.router)
@@ -69,6 +70,7 @@ class Take(SnapshotCase):
         self.assertEqual((folder / "deleted.txt").read_text(), "/etc/uci-defaults/10_first\n/etc/rc.d/S50off")
         with tarfile.open(folder / "changes.tar") as tar:
             self.assertIn("./etc/config/network", tar.getnames())
+        self.assertEqual((folder / "firmware-files.txt").read_text(), "./wifi/q6.bin\n")
         self.assertEqual(folder.stat().st_mode & 0o777, 0o700)
         self.assertIn("not among the kept images", self.output.getvalue())
 

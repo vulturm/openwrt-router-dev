@@ -285,6 +285,7 @@ def _keep_image(settings, profile, machine, exchange, report):
                         data=data,
                         dotconfig=machine.read(f"{exchange}/dotconfig"),
                         manifest=machine.read(f"{exchange}/manifest"),
+                        firmware=machine.read(f"{exchange}/firmware"),
                         commit=report.commit, subject=report.subject, built=built)
     say.ok(f"image {image.name}: {image.path}")
     return image

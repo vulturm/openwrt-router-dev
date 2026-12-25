@@ -18,7 +18,7 @@ from devkit.core import say
 from devkit.core.config import NAME, UserError
 from devkit.core.lock import only_one
 from devkit.core.machine import connect
-from devkit.router import deploy, facts as router_facts, firmware, layout
+from devkit.router import deploy, facts as router_facts, firmware, layout, preflight
 
 CHANGES, DELETED = "changes.tar", "deleted.txt"
 # overlayfs marks a deleted file with a character device of the same name.
@@ -44,6 +44,7 @@ def take(settings, router, name=""):
         kernel, rootfs = _read_firmware(machine, before)
         changes, deleted = _read_changes(machine)
         packages = _list_packages(machine)
+        firmware_files = machine.out(preflight.LIST_FIRMWARE) + "\n"
         if router_facts.running(machine)["boot_id"] != before["boot_id"]:
             raise UserError(f"{router.name} restarted meanwhile; nothing was kept, try again")
     revision = before["revision"]
@@ -51,7 +52,8 @@ def take(settings, router, name=""):
     image = images.Image(name=name, profile="snapshot", file="sysupgrade.bin", sha256=hashlib.sha256(data).hexdigest(),
                          commit=revision, subject=_subject(settings, router, kernel, rootfs),
                          built=time.strftime("%Y-%m-%d %H:%M:%S"), dir=where)
-    _keep(image, {image.file: data, CHANGES: changes, DELETED: deleted.encode(), "packages.manifest": packages.encode()})
+    _keep(image, {image.file: data, CHANGES: changes, DELETED: deleted.encode(), "packages.manifest": packages.encode(),
+                  images.FIRMWARE_LIST: firmware_files.encode()})
     say.ok(f"snapshot {name} of {router.name}: {where}")
     say.step(image.subject)
     say.step("it holds passwords and keys, so keep it private. The bootloader and the calibration are not in it: ./dev backup")
@@ -158,7 +160,7 @@ def _find(settings, router, name):
 
 # --- restore ---
 
-def restore(settings, router, name, yes=False, check_only=False):
+def restore(settings, router, name, yes=False, check_only=False, allow_missing_firmware=False):
     image = _find(settings, router, name)
     changes, deleted = _read_kept(image)
     machine = connect(router)
@@ -167,7 +169,7 @@ def restore(settings, router, name, yes=False, check_only=False):
         raise UserError(f"restoring a snapshot was not tried on {now['board']} yet, so it is refused. With --check you "
                         "can test it without a write; a kept image from ./dev images can be deployed as usual")
     deploy.deploy(settings, router, replace(image, subject=f"{image.subject}, with its settings of {image.built}"),
-                  yes=yes, check_only=check_only,
+                  yes=yes, check_only=check_only, allow_missing_firmware=allow_missing_firmware,
                   settings_to_use=lambda extra_files: _settings_archive(changes, deleted, extra_files))
     return 0
 
