@@ -1,4 +1,4 @@
-# Copied to config/local/settings.toml by ./dev init. Fill in the repo and the router, then: ./dev up
+# Copied to config/local/settings.toml by ./dev init. Fill in the address of the router, then: ./dev up
 
 # Compile on another machine? Uncomment. The source is cloned there, the finished image comes back here.
 #[build]
@@ -7,10 +7,12 @@
 
 [routers.lab]
 host = "root@192.0.2.10"
-model = "linksys_mx4200v1"                       # what follows _DEVICE_ in the .config
+model = "linksys_mx4200v1"              # what follows _DEVICE_ in the .config
+rollback = "linksys-dual-boot"          # goes back to the old firmware if the new one has no network
 
-[profiles.main]                                  # one firmware you build; add as many as you like
-repo = "https://github.com/openwrt/openwrt"
-branch = "main"
-config = "config/example.config"                # a .config or a diffconfig
+[profiles.nss]                          # one firmware you build; add as many as you like
+repo = "https://github.com/vulturm/openwrt-ppe-nss"
+branch = "nss-restart-fixes"
+config = "config/mx4200v1-nss.config"   # a .config or a diffconfig
+feeds = "config/nss.feeds.conf"         # only for a repo that needs other feeds than its own
 router = "lab"

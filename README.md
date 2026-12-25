@@ -23,13 +23,15 @@ The smallest useful `config/local/settings.toml`:
 [routers.lab]
 host = "root@192.0.2.10"
 
-[profiles.main]
-repo = "https://github.com/openwrt/openwrt"
-config = "config/example.config"
+[profiles.nss]
+repo = "https://github.com/vulturm/openwrt-ppe-nss"
+branch = "nss-restart-fixes"
+config = "config/mx4200v1-nss.config"
+feeds = "config/nss.feeds.conf"
 ```
 
-The example config is for one router model, a Linksys MX4200v1. Its first
-lines say how to make one for yours. The first build is slow, often over an hour.
+This one is for a Linksys MX4200v1. For another router, set your own `repo` and make
+your own `.config`: its first lines say how. The first build is slow, often over an hour.
 
 Everything of yours goes in `config/local/`: that file, your `.config` files, your
 feeds. Git ignores the folder, so an update never touches it. Copy it to keep it.

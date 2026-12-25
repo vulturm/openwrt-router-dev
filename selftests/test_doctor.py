@@ -159,7 +159,7 @@ class Profiles(Case):
 
     def test_example_config_names_a_target(self):
         settings = self.settings(root=ROOT)
-        profile = Profile("main", repo="https://example.org/a", config="config/example.config")
+        profile = Profile("main", repo="https://example.org/a", config="config/mx4200v1-nss.config")
         self.assertFalse(report_of(checks.profile, Fake(answer("abc\trefs/heads/main\n")), settings, profile).failed)
 
 
