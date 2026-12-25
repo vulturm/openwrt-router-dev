@@ -3,6 +3,9 @@
 Builds an OpenWrt image from any git repository, writes it to your router and
 tests it. You put a URL and an address in one file; the commands do the rest.
 
+**New.** Its own tests pass, but `backup`, `deploy` and the automatic return have not
+run on a real router yet. Use a router you can recover by hand.
+
 ## Quick start
 
 You need Python 3.11 or newer, git, the packages OpenWrt needs to compile, and a router
