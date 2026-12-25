@@ -326,6 +326,13 @@ class InUse(Backup):
         self.assertEqual({id_ for id_, d in found.items() if d.in_use}, {"mtd1", "mtd2"})
         self.assertNotIn("overlaps", found["mtd0"].facts)
 
+    def test_a_partition_listed_inside_itself(self):
+        self.mtd(0, "u-boot", b"x", stated_size=0x10000, offset=0)
+        self.mtd(1, "kernel", b"x", stated_size=0x10000, offset=0x10000)
+        for number in (0, 1):
+            (self.root / f"sys/class/mtd/mtd{number}/mtd{number}").mkdir()
+        self.assertNotIn("overlaps", self.devices()["mtd0"].facts)
+
     def test_unknown_offsets_claim_nothing(self):
         self.mtd(0, "a", b"x")
         self.mtd(1, "b", b"x")

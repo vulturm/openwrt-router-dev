@@ -113,13 +113,14 @@ def _mark_overlaps(facts, devices):
 
 
 def _start_on_chip(facts, mtd):
-    """None if the kernel does not say. A nested partition counts from the start of its parent."""
+    """None if the kernel does not say. A nested partition counts from the start of its parent.
+    Some kernels also list a partition inside itself; that one is not nested."""
     offset = _value(facts, f"/sys/class/mtd/{mtd}/offset")
     if not offset.isdigit():
         return None
     for path in facts.get("nested", []):
         parent, child = path.split("/")[-2:]
-        if child == mtd:
+        if child == mtd and parent != mtd:
             parent_start = _start_on_chip(facts, parent)
             return None if parent_start is None else parent_start + int(offset)
     return int(offset)
