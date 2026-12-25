@@ -3,6 +3,10 @@
 Builds an OpenWrt image from any git repository, writes it to your router and
 tests it. You put a URL and an address in one file; the commands do the rest.
 
+The tests are a project of their own,
+[openwrt-router-test](https://github.com/vulturm/openwrt-router-test). `./dev test`
+fetches it by itself. It also works alone, on a router you flashed in another way.
+
 **New.** Its own tests pass, but `backup`, `deploy`, `restore` and the automatic return
 have not run on a real router yet. Use a router you can recover by hand.
 
@@ -52,7 +56,7 @@ An update never touches `config/local/`. Copy it somewhere to keep it.
 | `./dev backup` | saves every flash partition here, see [Full backup](docs/full-backup.md) | reads |
 | `./dev build` | fetches the source, compiles it, keeps the image | no |
 | `./dev deploy` | writes the newest image and waits for the router | **writes the firmware**, after asking |
-| `./dev test` | runs openwrt-router-test | reads |
+| `./dev test` | runs [openwrt-router-test](docs/testing.md) | reads |
 | `./dev up` | build, deploy and test | **writes the firmware**, after asking |
 | `./dev images` | lists the images you kept | no |
 
