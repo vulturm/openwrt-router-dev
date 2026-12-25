@@ -1,4 +1,4 @@
-"""What flash a router has, for backup.py: router/flash-list.sh asks, this makes sense of the answer.
+"""What flash a router has, for backup.py: scripts/flash-list.sh asks, this makes sense of the answer.
 
 "facts" is what that script prints, as {key: [value, ...]}; the key of a file is its path."""
 
@@ -7,11 +7,11 @@ import subprocess
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from . import say
-from .config import UserError
-from .machine import SSH_FAILED
+from devkit.core import say
+from devkit.core.config import UserError
+from devkit.core.machine import SSH_FAILED
 
-FLASH_LIST = Path(__file__).parent / "router" / "flash-list.sh"
+FLASH_LIST = Path(__file__).parent / "scripts" / "flash-list.sh"
 MTD_FACTS = ("type", "offset", "erasesize", "writesize", "oobsize", "bad_blocks", "corrected_bits", "ecc_failures")
 MTD_LINE = re.compile(r'(mtd\d+): ([0-9a-fA-F]+) ([0-9a-fA-F]+) "(.*)"')
 EMMC = re.compile(r"mmcblk\d+(boot\d|gp\d)?")            # not rpmb: it cannot be read without its key

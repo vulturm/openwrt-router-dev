@@ -3,8 +3,9 @@ used again, so an interrupted run continues where it stopped. bisect.py uses the
 
 import time
 
-from . import build, images, say
-from .config import UserError
+from devkit.build import build, images
+from devkit.core import say
+from devkit.core.config import UserError
 
 
 def each(settings, profile, commits):

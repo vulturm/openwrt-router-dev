@@ -3,9 +3,11 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from devkit import bisect, build, deploy, tools
-from devkit.bisect import BAD, GOOD, SKIPPED
-from devkit.config import Build, Router, Settings, UserError
+from devkit.build import build
+from devkit.router import deploy
+from devkit.workflow import bisect, tools
+from devkit.workflow.bisect import BAD, GOOD, SKIPPED
+from devkit.core.config import Build, Router, Settings, UserError
 from selftests.test_series import MAIN, Case, FakeSource
 
 LAB = Router("lab", "root@192.0.2.10")

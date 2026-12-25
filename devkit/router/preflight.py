@@ -2,8 +2,8 @@
 
 import json
 
-from . import facts as router_facts
-from .config import UserError
+from devkit.router import facts as router_facts
+from devkit.core.config import UserError
 
 MB = 1024 * 1024
 SPARE_MB = 8                    # sysupgrade needs some memory next to the image

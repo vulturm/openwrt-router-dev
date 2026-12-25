@@ -7,10 +7,11 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from devkit import checks, doctor, say
-from devkit.checks import Report
-from devkit.config import ROOT, Build, Profile, Router, Settings
-from devkit.machine import Machine
+from devkit.core import say
+from devkit.doctor import checks, doctor
+from devkit.doctor.checks import Report
+from devkit.core.config import ROOT, Build, Profile, Router, Settings
+from devkit.core.machine import Machine
 
 ROUTER_SAYS = "openwrt=OpenWrt 24.10\nboard=linksys,mx4300\nboot_part=1\n"
 

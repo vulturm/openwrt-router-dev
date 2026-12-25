@@ -4,9 +4,9 @@ import os
 import re
 import subprocess
 
-from . import say
-from .config import UserError
-from .machine import quote
+from devkit.core import say
+from devkit.core.config import UserError
+from devkit.core.machine import quote
 
 QUIET_SUITES = ("test", "list", "selftest", "soak", "help")     # clients do not notice these
 

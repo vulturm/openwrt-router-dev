@@ -3,7 +3,7 @@
 import re
 from pathlib import Path
 
-from .machine import CommandFailed
+from devkit.core.machine import CommandFailed
 
 # On Linksys routers with two partitions: the flash partition each boot_part starts from.
 ROOTFS_NAMES = {"rootfs": "1", "alt_rootfs": "2"}
@@ -14,7 +14,7 @@ def running(machine):
     and for a router with two partitions:
     boot_part   the one the bootloader is told to start
     partition   the one that really runs, or empty if that cannot be known
-    guard, verdict   see router/guard.sh"""
+    guard, verdict   see scripts/guard.sh"""
     lines = machine.out(script("facts.sh"), timeout=40).splitlines()
     facts = dict(line.split("=", 1) for line in lines if "=" in line)
     if not facts.get("boot_id") or "root" not in facts:
@@ -43,4 +43,4 @@ def running_partition(cmdline, mtd):
 
 def script(name):
     """The text of one of the scripts that run on the router."""
-    return (Path(__file__).parent / "router" / name).read_text()
+    return (Path(__file__).parent / "scripts" / name).read_text()

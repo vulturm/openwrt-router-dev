@@ -4,9 +4,10 @@ import shutil
 import subprocess
 from concurrent.futures import ThreadPoolExecutor
 
-from . import checks, say
-from .checks import Report
-from .machine import Machine
+from devkit.core import say
+from devkit.doctor import checks
+from devkit.doctor.checks import Report
+from devkit.core.machine import Machine
 
 
 def init(root):

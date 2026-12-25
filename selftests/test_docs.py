@@ -10,7 +10,7 @@ import unittest
 from dataclasses import MISSING, fields
 from pathlib import Path
 
-from devkit import config
+from devkit.core import config
 
 ROOT = Path(__file__).resolve().parent.parent
 PAGES = [ROOT / "README.md", *sorted((ROOT / "docs").glob("*.md"))]

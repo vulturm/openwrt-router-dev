@@ -2,7 +2,7 @@
 
 import unittest
 
-from devkit import facts
+from devkit.router import facts
 from selftests.test_rollback import MTD, FakeRouterCase
 
 

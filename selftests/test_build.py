@@ -12,8 +12,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from devkit import build
-from devkit.config import ROOT, Build, Profile, Settings, UserError
+from devkit.build import build
+from devkit.core.config import ROOT, Build, Profile, Settings, UserError
 
 MAKEFILE = """
 IMAGES := bin/targets/x86/64
@@ -275,8 +275,8 @@ class Failures(BuildCase):
 BUILD_IN_A_PROCESS = """
 import sys
 from pathlib import Path
-from devkit import build
-from devkit.config import Build, Profile, Settings
+from devkit.build import build
+from devkit.core.config import Build, Profile, Settings
 root = Path(sys.argv[1])
 settings = Settings(Build(min_free_gb=0, jobs=2), {}, {}, {}, root=root)
 build.build(settings, Profile("main", repo=str(root / "upstream"), config="my.config"))

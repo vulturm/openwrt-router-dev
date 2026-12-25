@@ -4,8 +4,8 @@
 import argparse
 import sys
 
-from devkit import config
-from devkit.config import UserError
+from devkit.core import config
+from devkit.core.config import UserError
 
 
 def parser():
@@ -78,55 +78,56 @@ def main(argv=None):
     args = parser().parse_args(argv)
     try:
         if args.command == "init":
-            from devkit import doctor
+            from devkit.doctor import doctor
             return doctor.init(config.ROOT)
         settings = config.load()
         if args.command == "doctor":
-            from devkit import doctor
+            from devkit.doctor import doctor
             return doctor.doctor(settings)
         if args.command == "images":
-            from devkit import images
+            from devkit.build import images
             return images.show(settings, settings.profile(args.profile) if args.profile else None)
         if args.command == "compare":
-            from devkit import compare
+            from devkit.build import compare
             return compare.compare(settings, args.old, args.new)
         if args.command == "backup":
-            from devkit import backup
+            from devkit.router import backup
             return backup.backup(settings, settings.router(args.router))
         if args.command == "collect":
-            from devkit import collect
+            from devkit.router import collect
             return collect.collect(settings, settings.router(args.router), args.other_partition)
         if args.command == "prune":
-            from devkit import prune
+            from devkit.build import prune
             return prune.prune(settings, settings.profile(args.profile) if args.profile else None, args.keep, yes=args.yes)
         profile = settings.profile(args.profile)
         if args.command == "patches":
-            from devkit import patches
+            from devkit.build import patches
             return patches.check(settings, profile)
         if args.command == "each":
-            from devkit import series
+            from devkit.workflow import series
             return series.each(settings, profile, args.commits)
         if args.command == "bisect":
-            from devkit import bisect
+            from devkit.workflow import bisect
             router = None if args.build_only else settings.router(args.router or profile.router)
             return bisect.bisect(settings, profile, router, args.good, args.bad, suite=args.suite, only=args.only, yes=args.yes)
         router = None
         if args.command != "build":       # before a long build, so that a missing router is found at once
             router = settings.router(args.router or profile.router)
         if args.command in ("build", "up"):
-            from devkit import build
+            from devkit.build import build
             image = build.build(settings, profile, name=getattr(args, "name", ""),
                                 update=not getattr(args, "no_update", False), verbose=getattr(args, "verbose", False))
             if args.command == "build":
                 return 0
         if args.command in ("deploy", "up"):
-            from devkit import deploy, images
+            from devkit.build import images
+            from devkit.router import deploy
             if args.command == "deploy":
                 image = images.find(settings, profile, args.image)
             deploy.deploy(settings, router, image, yes=args.yes, check_only=getattr(args, "check", False))
             if args.command == "deploy":
                 return 0
-        from devkit import tools
+        from devkit.workflow import tools
         return tools.router_test(settings, router, getattr(args, "suite", "test"))
     except UserError as e:
         print(f"ERROR: {e}", file=sys.stderr)

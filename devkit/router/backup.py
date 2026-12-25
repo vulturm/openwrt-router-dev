@@ -13,10 +13,11 @@ import tempfile
 import time
 from dataclasses import dataclass
 
-from . import flash, say
-from .config import UserError
-from .lock import only_one
-from .machine import SSH_FAILED, connect, quote
+from devkit.core import say
+from devkit.router import flash
+from devkit.core.config import UserError
+from devkit.core.lock import only_one
+from devkit.core.machine import SSH_FAILED, connect, quote
 
 COMPLETE, INCOMPLETE = "-flash", "-flash.incomplete"     # how the name of a backup ends
 MANIFEST, SUMS = "manifest.json", "SHA256SUMS"

@@ -10,8 +10,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from devkit import tools
-from devkit.config import ROOT, Build, Router, Settings, Tool, UserError
+from devkit.workflow import tools
+from devkit.core.config import ROOT, Build, Router, Settings, Tool, UserError
 
 LAB = Router("lab", "root@192.0.2.10")
 MAKEFILE = """HOST := none
@@ -120,7 +120,7 @@ class Case(unittest.TestCase):
 
 class CtrlC(unittest.TestCase):
     def test_waits_for_the_command_to_clean_up(self):
-        script = "import sys; from devkit import tools; sys.exit(tools._run_attached(['sh', '-c', sys.argv[1]]))"
+        script = "import sys; from devkit.workflow import tools; sys.exit(tools._run_attached(['sh', '-c', sys.argv[1]]))"
         child = "trap 'sleep 0.4; echo cleaned; exit 7' INT; echo ready; while :; do sleep 0.1; done"
         process = subprocess.Popen([sys.executable, "-c", script, child], cwd=ROOT, text=True,
                                    stdout=subprocess.PIPE, start_new_session=True)

@@ -7,8 +7,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from devkit import images, prune
-from devkit.config import Build, Profile, Settings, UserError
+from devkit.build import images, prune
+from devkit.core.config import Build, Profile, Settings, UserError
 
 MAIN, OTHER = Profile("main", repo="x"), Profile("other", repo="x")
 

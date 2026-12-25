@@ -2,8 +2,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from devkit import config
-from devkit.config import ROOT, UserError
+from devkit.core import config
+from devkit.core.config import ROOT, UserError
 
 GOOD = """
 [routers.lab]

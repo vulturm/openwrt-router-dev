@@ -8,10 +8,10 @@ import time
 import unittest
 from pathlib import Path
 
-from devkit import facts, rollback
-from devkit.config import Router, UserError
-from devkit.images import Image
-from devkit.machine import Machine
+from devkit.router import facts, rollback
+from devkit.core.config import Router, UserError
+from devkit.build.images import Image
+from devkit.core.machine import Machine
 
 DUAL_BOOT = Router("lab", "root@192.0.2.10", rollback="linksys-dual-boot")
 GUARD = "etc/openwrt-router-dev-guard.sh"

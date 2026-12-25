@@ -4,7 +4,7 @@ import contextlib
 import fcntl
 import re
 
-from .config import UserError
+from devkit.core.config import UserError
 
 
 @contextlib.contextmanager

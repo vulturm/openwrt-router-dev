@@ -5,9 +5,9 @@ import re
 import subprocess
 import time
 
-from . import images
-from .config import UserError
-from .machine import CommandFailed, Machine, quote, source_dir
+from devkit.build import images
+from devkit.core.config import UserError
+from devkit.core.machine import CommandFailed, Machine, quote, source_dir
 
 # openwrt-router-test records what the router says it runs: "r0+39989-f1a8c51ade73 #0 SMP ..."
 RECORDED_COMMIT = re.compile(r"^\S*-([0-9a-f]{7,40})(?:\s|$)")

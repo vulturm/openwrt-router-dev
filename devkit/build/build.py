@@ -1,6 +1,6 @@
 """Compile a profile on the build machine and keep the image here.
 
-The work is done by the shell scripts in builder/: watch.sh starts build.sh and stops it
+The work is done by the shell scripts next to this file: watch.sh starts build.sh and stops it
 when we are gone or the disk is full. This side sends them, shows what they tell and
 brings the image back. A line for us starts with "::dev", then comes its kind and a text."""
 
@@ -14,11 +14,12 @@ from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from . import images, say
-from .config import NAME, UserError
-from .machine import Machine, build_dir, quote, source_dir
+from devkit.build import images
+from devkit.core import say
+from devkit.core.config import NAME, UserError
+from devkit.core.machine import Machine, build_dir, quote, source_dir
 
-SCRIPTS = Path(__file__).parent / "builder"
+SCRIPTS = Path(__file__).parent / "scripts"
 COMMIT = re.compile(r"[\w@][\w./~^@{}-]*", re.ASCII)     # no dash first: git would take it for an option
 
 DISK_CHECK_SECONDS = 5
@@ -105,7 +106,7 @@ def _read_input(settings, profile, setting, file):
 
 @dataclass(frozen=True)
 class Tree:
-    """A source tree. builder/build.sh explains the kinds."""
+    """A source tree. scripts/build.sh explains the kinds."""
     kind: str
     path: str
     state: str      # where we remember what we did in it

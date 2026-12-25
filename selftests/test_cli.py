@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from devkit.config import ROOT
+from devkit.core.config import ROOT
 
 TWO = '[profiles.one]\nrepo = "https://example.org/a"\n[profiles.two]\nsource = "/src"\n'
 

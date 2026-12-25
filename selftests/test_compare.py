@@ -6,8 +6,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from devkit import compare, images
-from devkit.config import Build, Profile, Settings, UserError
+from devkit.build import compare, images
+from devkit.core.config import Build, Profile, Settings, UserError
 
 MAIN, OTHER = Profile("main", repo="x"), Profile("other", repo="x")
 OLD_COMMIT, NEW_COMMIT = "aaaaaaaaaaaa", "bbbbbbbbbbbb"

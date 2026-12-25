@@ -3,7 +3,7 @@
 import unittest
 from unittest import mock
 
-from devkit import deploy, restart, rollback
+from devkit.router import deploy, restart, rollback
 from selftests.test_deploy import ONE_PARTITION, DeployCase
 from selftests.test_rollback import GUARD
 

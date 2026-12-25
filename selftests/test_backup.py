@@ -10,9 +10,9 @@ from collections import namedtuple
 from pathlib import Path
 from unittest import mock
 
-from devkit import backup, flash
-from devkit.config import Build, Router, Settings, UserError
-from devkit.machine import Machine
+from devkit.router import backup, flash
+from devkit.core.config import Build, Router, Settings, UserError
+from devkit.core.machine import Machine
 
 ROUTER = Router("lab", "root@192.0.2.10")
 

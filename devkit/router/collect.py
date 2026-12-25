@@ -1,5 +1,5 @@
 """Copy a router's logs to workspace/logs/ROUTER/TIME/, also those of a crash.
-router/collect.sh does the reading; the end of that file lists what it takes."""
+scripts/collect.sh does the reading; the end of that file lists what it takes."""
 
 import io
 import re
@@ -9,11 +9,11 @@ import time
 import zlib
 from pathlib import Path, PurePosixPath
 
-from . import say
-from .config import UserError
-from .machine import SSH_FAILED, connect
+from devkit.core import say
+from devkit.core.config import UserError
+from devkit.core.machine import SSH_FAILED, connect
 
-SCRIPT = Path(__file__).parent / "router" / "collect.sh"
+SCRIPT = Path(__file__).parent / "scripts" / "collect.sh"
 NOTES = "notes.txt"         # written by the script: what it could not take, one line each
 TIMEOUT_SECONDS = 300
 CRASH_SIGNS = ("Oops", "BUG:", "Kernel panic", "Unable to handle", "cut here", "SError",

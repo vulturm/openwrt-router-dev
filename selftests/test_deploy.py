@@ -8,9 +8,9 @@ import tarfile
 import unittest
 from unittest import mock
 
-from devkit import backup, deploy, restart, rollback
-from devkit.config import Build, Router, Settings, UserError
-from devkit.images import Image
+from devkit.router import backup, deploy, restart, rollback
+from devkit.core.config import Build, Router, Settings, UserError
+from devkit.build.images import Image
 from selftests.test_rollback import DUAL_BOOT, GUARD, OLD_FIRMWARE, VERDICT, FakeRouterCase
 
 ONE_PARTITION = Router("lab", "root@192.0.2.10")

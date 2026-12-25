@@ -5,8 +5,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from devkit import images
-from devkit.config import Build, Profile, Settings, UserError
+from devkit.build import images
+from devkit.core.config import Build, Profile, Settings, UserError
 
 MAIN, OTHER = Profile("main", repo="x"), Profile("other", repo="x")
 

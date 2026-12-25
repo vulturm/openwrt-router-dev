@@ -4,8 +4,9 @@ import re
 import shutil
 import time
 
-from . import images, say
-from .config import UserError
+from devkit.build import images
+from devkit.core import say
+from devkit.core.config import UserError
 
 AUTOMATIC_NAME = re.compile(r"(\d{8}-\d{4}|series)-[0-9a-f]{6,40}(-\d+)?")
 DAY = 24 * 3600

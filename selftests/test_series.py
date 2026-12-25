@@ -5,8 +5,9 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from devkit import build, images, series
-from devkit.config import Build, Profile, Settings, UserError
+from devkit.build import build, images
+from devkit.workflow import series
+from devkit.core.config import Build, Profile, Settings, UserError
 
 MAIN = Profile("main", repo="https://example.org/openwrt")
 

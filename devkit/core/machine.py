@@ -4,7 +4,7 @@ import shlex
 import subprocess
 from pathlib import Path
 
-from .config import UserError
+from devkit.core.config import UserError
 
 SSH = ("ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=6", "-o", "ServerAliveInterval=5", "-o", "ServerAliveCountMax=3")
 SSH_FAILED = 255        # ssh's own exit code; any other one comes from the command

@@ -3,11 +3,11 @@
 import re
 from pathlib import Path
 
-from .. import say
-from ..machine import Machine, build_dir, quote
+from devkit.core import say
+from devkit.core.machine import Machine, build_dir, quote
 
 TIMEOUT = 25     # seconds, for each command on another machine
-SCRIPTS = Path(__file__).parent
+SCRIPTS = Path(__file__).parent / "scripts"
 PACKAGES = "https://openwrt.org/docs/guide-developer/toolchain/install-buildsystem"
 
 

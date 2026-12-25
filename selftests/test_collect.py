@@ -8,8 +8,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from devkit import collect
-from devkit.config import Build, Router, Settings, UserError
+from devkit.router import collect
+from devkit.core.config import Build, Router, Settings, UserError
 
 MTD = """dev:    size   erasesize  name
 mtd21: 00600000 00020000 "kernel"

@@ -3,10 +3,11 @@
 import subprocess
 import time
 
-from . import rollback, say
-from .config import UserError
-from .facts import describe, running
-from .machine import CommandFailed
+from devkit.core import say
+from devkit.router import rollback
+from devkit.core.config import UserError
+from devkit.router.facts import describe, running
+from devkit.core.machine import CommandFailed
 
 RESTART_MINUTES = 25
 DECISION_MINUTES = 25           # the guard takes up to 12, then maybe a restart into the old firmware

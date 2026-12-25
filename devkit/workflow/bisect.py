@@ -8,9 +8,12 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from . import build, deploy, say, series, tools
-from .config import Profile, Router, Settings, UserError
-from .machine import Machine
+from devkit.build import build
+from devkit.core import say
+from devkit.router import deploy
+from devkit.workflow import series, tools
+from devkit.core.config import Profile, Router, Settings, UserError
+from devkit.core.machine import Machine
 
 GOOD, BAD, SKIPPED = "good", "bad", "skipped"
 

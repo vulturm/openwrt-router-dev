@@ -12,9 +12,9 @@ import time
 import unittest
 from pathlib import Path
 
-from devkit import patches
-from devkit.config import ROOT, Build, Profile, Settings, UserError
-from devkit.machine import source_dir
+from devkit.build import patches
+from devkit.core.config import ROOT, Build, Profile, Settings, UserError
+from devkit.core.machine import source_dir
 
 LINES = [f"line {n}\n" for n in range(1, 21)]
 KERNEL = "target/linux/generic"
@@ -274,7 +274,7 @@ class CtrlC(Case):
     def test_removes_the_temporary_directory(self):
         for number in range(3000):
             self.write(f"{KERNEL}/hack-6.12/{number:04}.patch", FAILING)
-        code = ("import sys; from pathlib import Path; from devkit import patches; from devkit.config import *; "
+        code = ("import sys; from pathlib import Path; from devkit.build import patches; from devkit.core.config import *; "
                 "patches.check(Settings(Build(), {}, {}, {}, Path(sys.argv[1])), Profile('main', repo='x', branch='main'))")
         for whom in (os.killpg, os.kill):       # the whole terminal, or only python, as with an ssh connection that ends
             with self.subTest(whom.__name__):

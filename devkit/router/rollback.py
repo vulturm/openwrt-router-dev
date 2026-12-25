@@ -1,7 +1,7 @@
 """Bring the old firmware back by itself when a new image has no network.
 
 For rollback = "linksys-dual-boot": these routers have two partitions, and sysupgrade
-writes the one not in use. router/guard.sh runs at the first start of the new image
+writes the one not in use. scripts/guard.sh runs at the first start of the new image
 and either keeps it or switches back to the old partition."""
 
 import ipaddress
@@ -9,10 +9,10 @@ import re
 import subprocess
 from dataclasses import dataclass
 
-from . import say
-from .config import UserError
-from .facts import script
-from .machine import CommandFailed, quote
+from devkit.core import say
+from devkit.core.config import UserError
+from devkit.router.facts import script
+from devkit.core.machine import CommandFailed, quote
 
 GUARD = "/etc/openwrt-router-dev-guard.sh"
 FAILED_LOG = "/root/openwrt-router-dev-failed.log"

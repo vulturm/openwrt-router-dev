@@ -7,11 +7,11 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 
-from . import say
-from .config import UserError
-from .machine import CommandFailed, Machine, build_dir, quote, source_dir
+from devkit.core import say
+from devkit.core.config import UserError
+from devkit.core.machine import CommandFailed, Machine, build_dir, quote, source_dir
 
-SCRIPT = Path(__file__).with_name("patches.sh")
+SCRIPT = Path(__file__).parent / "scripts" / "patches.sh"
 USUAL_PACKAGES = ["package/kernel/mac80211", "package/network/services/hostapd"]
 
 # What decides whether a package's patches apply: the patches, the files copied before them, the version.

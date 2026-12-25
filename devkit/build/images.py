@@ -6,7 +6,7 @@ import json
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
-from .config import NAME, UserError
+from devkit.core.config import NAME, UserError
 
 
 @dataclass(frozen=True)

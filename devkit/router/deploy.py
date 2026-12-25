@@ -14,12 +14,13 @@ import tarfile
 import time
 import zlib
 
-from . import backup, preflight, restart, rollback, say
-from .config import UserError
-from .facts import describe, running            # callers use deploy.running
-from .lock import only_one
-from .machine import CommandFailed, connect
-from .restart import ImageFailed                # callers use deploy.ImageFailed
+from devkit.core import say
+from devkit.router import backup, preflight, restart, rollback
+from devkit.core.config import UserError
+from devkit.router.facts import describe, running            # callers use deploy.running
+from devkit.core.lock import only_one
+from devkit.core.machine import CommandFailed, connect
+from devkit.router.restart import ImageFailed                # callers use deploy.ImageFailed
 
 IMAGE_THERE = "/tmp/openwrt-router-dev.bin"
 SETTINGS_THERE = "/tmp/openwrt-router-dev-settings.tar.gz"
