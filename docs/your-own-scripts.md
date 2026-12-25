@@ -4,7 +4,7 @@ For what this project does not do: add files to an image, install something afte
 deploy, send yourself a message.
 
     mkdir -p config/local/mx4200v1
-    cp -r config/mx4200v1/hooks-example config/local/mx4200v1/hooks
+    cp -r config/mx4200v1/hooks config/local/mx4200v1/hooks
 
 and in the profile:
 

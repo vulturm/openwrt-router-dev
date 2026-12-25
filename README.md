@@ -40,7 +40,7 @@ your own `.config`: the first lines of `config/mx4200v1/base.config` say how. Th
 `config/` has a folder for each router model:
 
     config/
-      mx4200v1/          base.config, hk212.config, feeds.conf, hooks-example/
+      mx4200v1/          base.config, hk212.config, feeds.conf, hooks/
       local/             yours, not in git
         settings.toml    your routers and firmwares
         MODEL/           your .config files, feeds and scripts for that model
